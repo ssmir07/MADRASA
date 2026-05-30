@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Madrasa ERP - نظام إدارة المدارس الذكي للطوارئ</title>
+    <!-- Google Fonts: Cairo & Readex Pro for premium Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- EMERGENCY GLOBAL STATUS BANNER -->
+    <div id="emergency-alert-banner" class="emergency-banner hidden">
+        <div class="emergency-banner-content">
+            <span class="pulse-beacon"></span>
+            <span id="emergency-banner-text">🚨 تم تحويل نظام الدراسة بالكامل إلى التعليم الإلكتروني الطارئ عبر الإنترنت! قاعات البث المباشر مفتوحة الآن.</span>
+        </div>
+    </div>
+
+    <!-- ONBOARDING & ROLE SELECTOR PORTAL -->
+    <div id="login-gateway" class="login-gateway-overlay">
+        <div class="login-gateway-card">
+            <div class="login-gateway-logo">M</div>
+            <h1 class="gateway-title">نظام مدرستي الذكي K-12</h1>
+            <p class="gateway-subtitle">بوابة التحول الرقمي المدرسي والتعليم الافتراضي الموحد</p>
+            
+
+            <div class="gateway-cards-grid">
+                <!-- Card 1: Student -->
+                <div class="gateway-card" onclick="selectGatewayRole('student')">
+                    <div class="gateway-card-icon bg-navy-light">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+                    </div>
+                    <h3>بوابة الطالب وولي الأمر</h3>
+                    <p>متابعة الدروس، الواجبات البيتية، الاختبارات الإلكترونية الموقوتة، والدروس المباشرة الطارئة.</p>
+                    <button class="btn btn-navy btn-sm margin-top-sm">دخول الحساب</button>
+                </div>
+
+                <!-- Card 2: Teacher -->
+                <div class="gateway-card" onclick="selectGatewayRole('teacher')">
+                    <div class="gateway-card-icon bg-emerald-light">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </div>
+                    <h3>بوابة الكادر التدريسي</h3>
+                    <p>رصد درجات الطلاب، إعداد الاختبارات ونشرها، وتقييم الواجبات وإطلاق البث الافتراضي.</p>
+                    <button class="btn btn-emerald btn-sm margin-top-sm">دخول المعلم</button>
+                </div>
+
+                <!-- Card 3: Principal -->
+                <div class="gateway-card" onclick="selectGatewayRole('principal')">
+                    <div class="gateway-card-icon bg-gold-light">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 22H2M12 2L2 7v15h20V7z"/><path d="M12 17v5M9 7v5a3 3 0 0 0 6 0V7"/></svg>
+                    </div>
+                    <h3>لوحة الإدارة المدرسية</h3>
+                    <p>إدارة الكوادر، جدولة الحصص التلقائية بالبوت المطور، وتفعيل الطوارئ الرقمية للمدرسة.</p>
+                    <button class="btn btn-gold btn-sm margin-top-sm" style="color:white; background-color:var(--warning);">إدارة المدرسة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+        <a href="#dashboard" class="mobile-nav-item active" data-tab-mobile="dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span data-i18n="menu_dashboard_simple">الرئيسية</span>
+        </a>
+        <a href="#schedule" class="mobile-nav-item" data-tab-mobile="schedule">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span data-i18n="menu_attendance">الجدول</span>
+        </a>
+        <a href="#library" class="mobile-nav-item" data-tab-mobile="library">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+            <span data-i18n="menu_library">المكتبة</span>
+        </a>
+        <a href="#homework" class="mobile-nav-item" data-tab-mobile="homework">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            <span data-i18n="menu_homework">الواجبات</span>
+        </a>
+        <a href="#messages" class="mobile-nav-item" data-tab-mobile="messages">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="menu_messages">الدردشة</span>
+        </a>
+    </nav>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="toast hidden">
+        <div class="toast-content">
+            <span id="toast-message">تمت العملية بنجاح!</span>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR (الشريط الجانبي) -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">M</div>
+                <div class="logo-text">
+                    <h2>مدرستي</h2>
+                    <span data-i18n="logo_subtitle">نظام الإدارة الذكي للطوارئ</span>
+                </div>
+            </div>
+
+            <!-- STUDENT MINI CARD IN SIDEBAR -->
+            <div class="sidebar-student-card" id="sidebar-student-card">
+                <div class="sidebar-avatar-wrapper">
+                    <img src="student_profile.png" alt="Student Profile" class="sidebar-avatar">
+                </div>
+                <div class="sidebar-student-info">
+                    <h3 id="student-display-name">مصطفى علي حيدر</h3>
+                    <p class="student-meta"><span data-i18n="class_label">الصف:</span> <span id="student-display-class">الخامس أ</span></p>
+                    <p class="student-meta"><span data-i18n="id_label">الرقم:</span> <span id="student-display-id">20261048</span></p>
+                    <div class="student-school-box" style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--slate-300);">
+                        <p class="student-meta font-bold text-primary" id="student-display-school">مدرسة الرشيد الابتدائية للبنين</p>
+                        <p class="student-meta" style="font-size:0.65rem;" id="student-display-dir">تربية الرصافة الأولى</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC SIDEBAR MENU -->
+            <nav class="sidebar-menu" id="sidebar-menu">
+                <!-- STUDENT MENU ITEMS -->
+                <div class="menu-group" id="student-menu-group">
+                    <a href="#student-dashboard" class="menu-item active" data-tab="student-dashboard">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        <span data-i18n="menu_dashboard_simple">لوحة التحكم والرئيسية</span>
+                    </a>
+                    <a href="#student-grades" class="menu-item" data-tab="student-grades">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span data-i18n="menu_grades">سجل الدرجات والشهادات</span>
+                    </a>
+                    <a href="#student-attendance" class="menu-item" data-tab="student-attendance">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span data-i18n="menu_attendance">تقويم الحضور والسلوك</span>
+                    </a>
+                    <a href="#student-library" class="menu-item" data-tab="student-library">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+                        <span data-i18n="menu_library">المكتبة الرقمية والكتب</span>
+                    </a>
+                    <a href="#student-homework" class="menu-item" data-tab="student-homework">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                        <span data-i18n="menu_homework">الواجبات والاختبارات</span>
+                    </a>
+                </div>
+
+                <!-- TEACHER MENU ITEMS -->
+                <div class="menu-group hidden" id="teacher-menu-group">
+                    <a href="#teacher-dashboard" class="menu-item active" data-tab="teacher-dashboard">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        <span data-i18n="menu_teacher_dashboard_simple">قائمة الطلاب والمنهج</span>
+                    </a>
+                    <a href="#teacher-homework-assigner" class="menu-item" data-tab="teacher-homework-assigner">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"/></svg>
+                        <span>إعداد الواجبات البيتية</span>
+                    </a>
+                    <a href="#teacher-quiz-center" class="menu-item" data-tab="teacher-quiz-center">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>مركز الاختبارات والنتائج</span>
+                    </a>
+                    <a href="#teacher-leave-request" class="menu-item" data-tab="teacher-leave-request">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>تقديم طلب إجازة رسمي</span>
+                    </a>
+                    <a href="#teacher-grades-input" class="menu-item" data-tab="teacher-grades-input">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"/></svg>
+                        <span data-i18n="menu_grades_input">رصد الدرجات الأكاديمية</span>
+                    </a>
+                    <a href="#teacher-attendance-input" class="menu-item" data-tab="teacher-attendance-input">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span data-i18n="menu_attendance_input">تسجيل الحضور والغياب اليومي</span>
+                    </a>
+                </div>
+
+                <!-- PRINCIPAL MENU ITEMS -->
+                <div class="menu-group hidden" id="principal-menu-group">
+                    <a href="#principal-dashboard" class="menu-item active" data-tab="principal-dashboard">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        <span data-i18n="menu_principal_dashboard_simple">لوحة المعلومات المدرسية</span>
+                    </a>
+                    <a href="#principal-classroom-directory" class="menu-item" data-tab="principal-classroom-directory">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>إدارة الصفوف والطلاب</span>
+                    </a>
+                    <a href="#principal-student-transfers" class="menu-item" data-tab="principal-student-transfers">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L20 4"/><path d="M21 16v5h-5"/><path d="M4 4l16 16"/></svg>
+                        <span>إجراءات وطلبات النقل</span>
+                    </a>
+                    <a href="#principal-leaves-directory" class="menu-item" data-tab="principal-leaves-directory">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>إدارة طلبات الإجازات</span>
+                    </a>
+                    <a href="#principal-timetable" class="menu-item" data-tab="principal-timetable">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span data-i18n="menu_timetable_maker_simple">الجدولة التلقائية للحصص (Bot)</span>
+                    </a>
+                    <a href="#principal-announcements" class="menu-item" data-tab="principal-announcements">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span data-i18n="menu_announce_manager_simple">إدارة الإعلانات والتعاميم</span>
+                    </a>
+                </div>
+
+                <!-- MESSAGING BOX (SHARED) -->
+                <a href="#shared-chat" class="menu-item border-top" data-tab="shared-chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span data-i18n="menu_messages">صندوق المحادثات</span>
+                    <span class="badge" id="message-badge">1</span>
+                </a>
+            </nav>
+
+            <!-- GATEWAY EXIT BUTTON -->
+            <div class="sidebar-exit-box" style="padding: 12px 20px; border-top: 1px solid var(--slate-100);">
+                <button class="btn btn-navy btn-full btn-sm flex-center" id="gateway-logout-btn" style="background-color: var(--danger);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="margin-left-xs"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span data-i18n="btn_exit_gate">تسجيل الخروج</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <span data-i18n="footer_text">جمهورية العراق</span>
+                <span class="footer-sub" data-i18n="footer_sub">وزارة التربية والتعليم</span>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="content-area">
+
+            <!-- MOBILE NAV HEADER BAR -->
+            <header class="mobile-header">
+                <div class="hamburger-btn" id="mobile-hamburger-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="mobile-header-title">مدرستي الرقمية</div>
+                <div class="mobile-header-logo">M</div>
+            </header>
+
+            <!-- SIDEBAR DRAWER OVERLAY FOR AUXILIARY FEATURES -->
+            <div class="drawer-backdrop hidden" id="drawer-backdrop">
+                <div class="drawer-card">
+                    <div class="drawer-header border-bottom">
+                        <h3>القائمة الإضافية للمستخدم</h3>
+                        <button class="modal-close" id="drawer-close">&times;</button>
+                    </div>
+                    <div class="drawer-body">
+                        <button class="btn btn-gold btn-full margin-bottom" id="drawer-health-btn">🏥 البطاقة الصحية للطالب</button>
+                        <button class="btn btn-navy btn-full margin-bottom" id="drawer-cert-btn">🏆 شهادات التقدير الشرفية</button>
+                        <button class="btn btn-navy btn-full margin-bottom" id="drawer-online-mode-btn">💻 قاعة البث المباشر النشطة</button>
+                        <button class="btn btn-navy btn-full margin-top" id="drawer-logout-btn" style="background-color: var(--danger);">🚪 تسجيل خروج</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HEADER (With School Info and DYNAMIC avatar swaps) -->
+            <header class="content-header">
+                <div class="header-search">
+                    <div class="header-school-details">
+                        <h1 id="page-title" data-i18n="page_title_dashboard" style="font-size: 1.25rem;">لوحة معلومات الطالب</h1>
+                        <p class="text-slate font-bold" style="font-size:0.75rem; margin-top:2px;">
+                            🏛️ <span id="header-school-name-text">مدرسة الرشيد الابتدائية للبنين</span> | <span id="header-school-code">رمز المدرسة: ١٠٤٨٢</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="header-profile">
+                    <!-- Quick Health Badge -->
+                    <div class="header-action-btn health-badge" id="health-trigger">
+                        <span class="health-dot"></span>
+                        <span data-i18n="health_quick">البطاقة الصحية</span>
+                    </div>
+
+                    <!-- Notification -->
+                    <div class="header-action-btn notification-bell" id="notification-trigger">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="bell-badge"></span>
+                    </div>
+
+                    <!-- HEADER DYNAMIC AVATAR CARD -->
+                    <div class="header-user-card" id="header-user-card">
+                        <div class="user-avatar-small">
+                            <img src="student_profile.png" alt="Avatar" class="avatar-img" id="header-avatar-img">
+                        </div>
+                        <div class="user-meta">
+                            <span class="user-name" id="header-student-name">مصطفى علي حيدر</span>
+                            <span class="user-role" id="header-student-class">الصف الخامس أ</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC PANELS -->
+            <div class="panels-container">
+
+                <!-- ==================== STUDENT PERSPECTIVE ==================== -->
+
+                <!-- Tab 1: Student Dashboard -->
+                <section id="student-dashboard" class="panel-section active">
+                    
+                    <!-- STUDENT LIVE CLASS EMERGENCY POPUP ALERTS -->
+                    <div id="student-live-alert-card" class="student-live-alert-card hidden">
+                        <div class="live-alert-icon">⚡</div>
+                        <div class="live-alert-info">
+                            <h4>حصة دراسية مباشرة تبث الآن عبر الإنترنت!</h4>
+                            <p id="student-live-alert-details">المادة: الكسور العشرية - الأستاذ أحمد سلمان</p>
+                        </div>
+                        <button class="btn btn-emerald" id="btn-student-join-live">انضم فوراً للدرس المباشر</button>
+                    </div>
+
+                    <!-- 4 Clean Spacious Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-navy-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="stat_attendance_rate">نسبة الحضور</span>
+                                <h3 class="stat-value" id="dashboard-attendance-rate">96%</h3>
+                                <span class="stat-sub text-emerald" id="dashboard-absences-count">غائب 2 يوم فقط</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-emerald-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="stat_grade_avg">المعدل العام (10/10)</span>
+                                <h3 class="stat-value text-emerald" id="dashboard-grade-avg">9.1 / 10</h3>
+                                <span class="stat-sub text-slate" data-i18n="stat_grade_rank">الأول على الصف</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-gold-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="stat_books_read">الكتب المقروءة</span>
+                                <h3 class="stat-value text-gold" id="dashboard-books-count">8 كتب</h3>
+                                <span class="stat-sub text-slate" data-i18n="stat_books_goal">الهدف السنوي: 10</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M12 2v9"/><path d="M8 5h8"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="stat_behavior">سلوك الطالب</span>
+                                <h3 class="stat-value text-primary" data-i18n="behavior_excellent">ممتاز</h3>
+                                <span class="stat-sub text-emerald" data-i18n="behavior_no_warnings">لا توجد إنذارات</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Left Side: Timetable -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="timetable_title">جدول الحصص اليومي</h2>
+                                    <span class="badge badge-navy" id="today-day-name">الاثنين</span>
+                                </div>
+                                <div class="timetable-list" id="dashboard-timetable">
+                                    <!-- Filled dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Announcements -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="announcements_title">لوحة الإعلانات والأنشطة</h2>
+                                </div>
+                                <div class="announcements-container" id="dashboard-announcements">
+                                    <!-- Filled dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 2: Grades & Certificates -->
+                <section id="student-grades" class="panel-section">
+                    <div class="dashboard-grid">
+                        <!-- Left: Grades list -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom justify-between">
+                                    <h2 class="card-title" data-i18n="grades_title">سجل الدرجات المفصل (نظام 10/10)</h2>
+                                    <div class="semester-filter">
+                                        <button class="filter-btn active" data-semester="1" data-i18n="semester_1">الفصل الدراسي الأول</button>
+                                        <button class="filter-btn" data-semester="2" data-i18n="semester_2">الفصل الدراسي الثاني</button>
+                                    </div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="data-table" id="student-grades-table">
+                                        <thead>
+                                            <tr>
+                                                <th data-i18n="th_subject">المادة الدراسية</th>
+                                                <th data-i18n="th_exam_1">الامتحان الأول</th>
+                                                <th data-i18n="th_exam_2">الامتحان الثاني</th>
+                                                <th data-i18n="th_activity">النشاط اليومي</th>
+                                                <th data-i18n="th_homework">الواجبات</th>
+                                                <th data-i18n="th_final">الدرجة النهائية</th>
+                                                <th data-i18n="th_status">التقييم</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dynamically populated grades -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Certificates -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="certificates_title">شهادات التقدير الشرفية</h2>
+                                </div>
+                                <div class="certificates-preview" id="dashboard-certificates" style="padding:16px;">
+                                    <!-- Dynamic certificates cards -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 3: Attendance & Behavior Remarks -->
+                <section id="student-attendance" class="panel-section">
+                    <div class="dashboard-grid">
+                        
+                        <!-- Left: Large May 2026 calendar -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="attendance_tracking">تقويم الحضور والغياب اليومي المفصل</h2>
+                                </div>
+                                <div class="calendar-wrapper">
+                                    <div class="calendar-header">
+                                        <button class="calendar-nav-btn" id="prev-month">&rarr;</button>
+                                        <h3 class="calendar-month" id="calendar-month-name">أيار 2026</h3>
+                                        <button class="calendar-nav-btn" id="next-month">&larr;</button>
+                                    </div>
+                                    <div class="calendar-weekdays">
+                                        <span data-i18n="day_sat">السبت</span>
+                                        <span data-i18n="day_sun">الأحد</span>
+                                        <span data-i18n="day_mon">الاثنين</span>
+                                        <span data-i18n="day_tue">الثلاثاء</span>
+                                        <span data-i18n="day_wed">الأربعاء</span>
+                                        <span data-i18n="day_thu">الخميس</span>
+                                        <span data-i18n="day_fri">الجمعة</span>
+                                    </div>
+                                    <div class="calendar-days" id="calendar-days-grid">
+                                        <!-- May Days grid -->
+                                    </div>
+                                    <div class="calendar-legend">
+                                        <div class="legend-item"><span class="legend-dot present"></span><span data-i18n="legend_present">حاضر</span></div>
+                                        <div class="legend-item"><span class="legend-dot absent"></span><span data-i18n="legend_absent">غائب</span></div>
+                                        <div class="legend-item"><span class="legend-dot late"></span><span data-i18n="legend_late">متأخر</span></div>
+                                        <div class="legend-item"><span class="legend-dot excused"></span><span data-i18n="legend_excused">إجازة رسمية</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Behavioral comments -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="behavior_remarks">ملاحظات ودرجات السلوك</h2>
+                                </div>
+                                <div class="behavior-remarks-list" id="behavior-remarks-list">
+                                    <!-- Dynamic remarks comments -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Tab 4: Digital Library -->
+                <section id="student-library" class="panel-section">
+                    <div class="card">
+                        <div class="card-header border-bottom justify-between">
+                            <div>
+                                <h2 class="card-title" data-i18n="library_subtitle">المكتبة الرقمية العراقية الموحدة</h2>
+                                <p class="card-subtitle">تصفح وقراءة المناهج الدراسية الرسمية والكتب الأدبية المصاحبة</p>
+                            </div>
+                            <div class="library-shelf-toggles">
+                                <button class="filter-btn active" id="btn-shelf-textbooks">📚 الكتب المنهجية المدرسية</button>
+                                <button class="filter-btn" id="btn-shelf-reading">📖 روايات ومطالعة حرة</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Curriculum Textbooks Grid -->
+                            <div class="books-grid" id="textbooks-grid">
+                                <!-- Load official textbooks (including math2 resolved pdf) -->
+                            </div>
+                            
+                            <!-- Reading Books Grid -->
+                            <div class="books-grid hidden" id="reading-books-grid">
+                                <!-- Load historical narratives, novels, storybooks -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 5: Homework & Quizzes (Redesigned with Quiz Center) -->
+                <section id="student-homework" class="panel-section">
+                    <div class="dashboard-grid">
+                        
+                        <!-- Left: Active homework list -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="homework_active">الواجبات البيتية النشطة</h2>
+                                </div>
+                                <div class="homework-list" id="homework-list">
+                                    <!-- Homework tasks -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Online Tests Center -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title">مركز الاختبارات الإلكترونية الموقوتة</h2>
+                                </div>
+                                <div class="tests-list" id="tests-list">
+                                    <!-- Interactive timed quizzes index with custom scorecard linkages -->
+                                </div>
+                            </div>
+
+                            <div class="card margin-top">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="exams_schedule">جدول الامتحانات القادمة</h2>
+                                </div>
+                                <div class="exams-list" id="dashboard-exams">
+                                    <!-- Exam schedules lists -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ==================== TEACHER PERSPECTIVE ==================== -->
+
+                <!-- Tab 6: Teacher Student Registry Dashboard & Branch Book Shelf -->
+                <section id="teacher-dashboard" class="panel-section">
+                    <div class="teacher-overview-card bg-navy text-white card padding-large margin-bottom">
+                        <div class="teacher-profile-header">
+                            <div class="teacher-info">
+                                <h2 data-i18n="teacher_welcome">مرحباً، الأستاذ أحمد سلمان</h2>
+                                <p>معلم الرياضيات والعلوم | المشرف الأكاديمي للصف الخامس أ</p>
+                            </div>
+                            <div class="teacher-stats">
+                                <div class="t-stat"><span class="t-val">3</span><span class="t-lbl" data-i18n="t_active_classes">الفصول النشطة</span></div>
+                                <div class="t-stat"><span class="t-val">87</span><span class="t-lbl" data-i18n="t_total_students">إجمالي الطلاب</span></div>
+                                <div class="t-stat" id="live-online-lessons-stat-badge"><span class="t-val" style="color:var(--success-light);">تطوعي</span><span class="t-lbl">بث مباشر طارئ</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TEACHER BRANCH BOOKSHELF CARD -->
+                    <div class="card margin-bottom">
+                        <div class="card-header border-bottom justify-between">
+                            <div>
+                                <h2 class="card-title text-navy">مكتبة المنهج التخصصي (رياضيات وعلوم 1-6)</h2>
+                                <p class="card-subtitle">الكتب الدراسية المخصصة لمواد تدريسك عبر جميع الفصول والمستويات</p>
+                            </div>
+                            <span class="badge badge-navy">كادر تدريس الرياضيات</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="books-grid" id="teacher-branch-books-grid">
+                                <!-- Loads Math Primary 1-6 books + PDF bindings + manuals -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TEACHER LIVE BROADCAST CONTROLLER PANEL -->
+                    <div class="card margin-bottom">
+                        <div class="card-header border-bottom bg-slate-50 justify-between">
+                            <div>
+                                <h2 class="card-title text-emerald">🚨 غرف البث والدروس الافتراضية الطارئة</h2>
+                                <p class="card-subtitle">إطلاق حصة دراسية مباشرة عبر الإنترنت للطلاب حال تعطل الدوام المدرسي الفعلي</p>
+                            </div>
+                            <button class="btn btn-emerald flex-align-center" id="btn-teacher-launch-broadcast">
+                                <span class="health-dot bg-white"></span>
+                                <span>بدء الدرس الافتراضي المباشر الآن</span>
+                            </button>
+                        </div>
+                        <div class="card-body bg-slate-light hidden" id="teacher-broadcast-active-card" style="padding:16px;">
+                            <div class="justify-between" style="padding-bottom:10px; border-bottom:1px solid var(--slate-300);">
+                                <h3 style="font-size:0.95rem; font-weight:800; color:var(--primary);">الدرس المباشر الفعال: <span id="teacher-live-room-title">الكسور العشرية وقواعدها</span></h3>
+                                <button class="btn btn-navy btn-sm" id="btn-teacher-stop-broadcast" style="background-color:var(--danger);">إنهاء الدرس وإغلاق القاعة</button>
+                            </div>
+                            <div class="live-broadcast-console-layout" style="display:grid; grid-template-columns: 1.8fr 1.2fr; gap:16px; margin-top:16px;">
+                                <!-- Whiteboard Controls -->
+                                <div class="card" style="padding:16px;">
+                                    <h4 class="font-bold text-navy" style="font-size:0.8rem; margin-bottom:8px;">سبورة الشرح التفاعلية الرقمية (اللوح الذكي)</h4>
+                                    <div class="canvas-tools" style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                                        <button class="btn btn-navy btn-sm" onclick="clearTeacherWhiteboard()">مسح اللوح</button>
+                                        <button class="btn btn-navy btn-sm" onclick="setWhiteboardColor('#1E3A8A')">قلم أزرق</button>
+                                        <button class="btn btn-navy btn-sm" style="background-color:var(--danger);" onclick="setWhiteboardColor('#991B1B')">قلم أحمر</button>
+                                        <button class="btn btn-navy btn-sm" style="background-color:var(--success);" onclick="setWhiteboardColor('#065F46')">قلم أخضر</button>
+                                    </div>
+                                    <canvas id="teacher-whiteboard-canvas" width="480" height="280" style="border:1px solid var(--slate-300); border-radius:4px; width:100%; height:280px; background-color:#1E293B; cursor:crosshair;"></canvas>
+                                </div>
+                                
+                                <!-- Student Q&A and Poll pushes -->
+                                <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+                                    <h4 class="font-bold text-navy" style="font-size:0.8rem;">إدارة التفاعل واستطلاعات الرأي للطلاب</h4>
+                                    
+                                    <div class="poll-creator-box bg-slate-50" style="padding:10px; border:1px dashed var(--slate-300); border-radius:4px;">
+                                        <h5 class="font-bold text-slate" style="font-size:0.75rem;">طرح سؤال تفاعلي فوري (Poll):</h5>
+                                        <input type="text" id="teacher-poll-question" class="form-control input-sm margin-top-sm" placeholder="أدخل السؤال (مثال: هل ٠.٢ + ٠.٤ = ٠.٦؟)">
+                                        <button class="btn btn-emerald btn-sm btn-full margin-top-sm" onclick="teacherPushLivePoll()">إطلاق استطلاع رأي فوري</button>
+                                    </div>
+
+                                    <div class="live-chat-moderator" style="flex-grow:1; border:1px solid var(--slate-200); border-radius:4px; max-height:140px; overflow-y:auto; padding:8px;">
+                                        <h5 class="font-bold text-navy" style="font-size:0.7rem; border-bottom:1px solid var(--slate-100); padding-bottom:4px; margin-bottom:6px;">أسئلة الطلاب المباشرة:</h5>
+                                        <div id="teacher-live-chat-questions-list">
+                                            <!-- Student live questions render -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TEACHER HOMEWORK EVALUATION PANEL -->
+                    <div class="card margin-bottom">
+                        <div class="card-header border-bottom">
+                            <h2 class="card-title text-navy">📝 لوحة تقييم وتسليمات الواجبات البيتية</h2>
+                            <p class="card-subtitle">مراجعة ملفات تسليمات الواجبات المرفوعة من الطلاب ورصد الدرجات والتعليقات</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table" id="teacher-homework-grading-table">
+                                    <thead>
+                                        <tr>
+                                            <th>اسم الطالب</th>
+                                            <th>الواجب الدراسي</th>
+                                            <th>حالة الملف</th>
+                                            <th>الدرجة المرصودة</th>
+                                            <th>الإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Will show Mustafa homework pending state -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header border-bottom justify-between">
+                            <h2 class="card-title" data-i18n="teacher_class_students">قائمة طلاب الصف الخامس - أ</h2>
+                            <div class="search-box">
+                                <input type="text" id="teacher-student-search" placeholder="البحث عن طالب..." class="form-control" style="width:200px;">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="teacher-students-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_student_name">اسم الطالب</th>
+                                        <th data-i18n="th_student_id">الرقم الدراسي</th>
+                                        <th data-i18n="th_attendance_status">نسبة الحضور</th>
+                                        <th data-i18n="th_average_grade">المعدل العام</th>
+                                        <th data-i18n="th_actions">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 6-A: Teacher Homework Assigner -->
+                <section id="teacher-homework-assigner" class="panel-section">
+                    <div class="card" style="max-width: 800px; margin: 0 auto;">
+                        <div class="card-header border-bottom bg-slate-50">
+                            <h3 class="card-title text-navy">✍️ إعداد ونشر واجب بيتي جديد للطلاب</h3>
+                            <p class="card-subtitle">كتابة تعليمات وتكليف الصفوف بالواجبات وربط المنهج الدراسي</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid" style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px;">
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">عنوان الواجب:</label>
+                                    <input type="text" id="teacher-hw-title" class="form-control margin-top-sm" placeholder="مثال: حل تمارين صفحة ٤٠ في الدفتر">
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">الصف المستهدف:</label>
+                                    <select id="teacher-hw-class" class="form-control margin-top-sm">
+                                        <option value="الخامس أ">الصف الخامس - أ</option>
+                                        <option value="الخامس ب">الصف الخامس - ب</option>
+                                        <option value="السادس أ">الصف السادس - أ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group margin-top">
+                                <label class="font-bold" style="font-size:0.75rem;">التوجيهات والأسئلة المطلوبة بالتفصيل:</label>
+                                <textarea id="teacher-hw-desc" rows="3" class="form-control margin-top-sm" placeholder="اكتب التمارين المطلوبة وملاحظات المساعدة العلمية للطلاب..."></textarea>
+                            </div>
+                            <div class="form-grid margin-top" style="display:grid; grid-template-columns:1.2fr 1.8fr; gap:16px;">
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">تاريخ التسليم النهائي:</label>
+                                    <input type="text" id="teacher-hw-deadline" class="form-control margin-top-sm" value="الخميس، 4 حزيران (قبل 8:00 مساءً)">
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">ربط كتاب مرجعي من المكتبة:</label>
+                                    <select id="teacher-hw-book" class="form-control margin-top-sm">
+                                        <option value="math2_pdf">الرياضيات - الثاني الابتدائي (كتاب PDF المرفق)</option>
+                                        <option value="math5">الرياضيات - الخامس الابتدائي</option>
+                                        <option value="science5">العلوم العامة - الخامس الابتدائي</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-navy btn-full margin-top" onclick="teacherSubmitNewHomework()">نشر الواجب البيتية فوراً للطلاب</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 6-B: Teacher Quiz Center -->
+                <section id="teacher-quiz-center" class="panel-section">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom bg-slate-50 justify-between">
+                                    <div>
+                                        <h3 class="card-title text-navy">📝 صياغة ونشر اختبار متعدد الخيارات (المطور)</h3>
+                                        <p class="card-subtitle">تأليف أسئلة اختبارية موقوتة ونشرها فوراً للطلاب لتسجيل درجات السجلات</p>
+                                    </div>
+                                    <span class="badge badge-emerald">بوت الاختبارات</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-grid" style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+                                        <div class="form-group">
+                                            <label class="font-bold" style="font-size:0.75rem;">عنوان الاختبار التقييمي:</label>
+                                            <input type="text" id="quiz-title-input" class="form-control margin-top-sm" placeholder="مثال: اختبار الكسور العشرية والضرب السريع">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="font-bold" style="font-size:0.75rem;">زمن الحل (دقائق):</label>
+                                            <input type="number" id="quiz-duration-input" class="form-control margin-top-sm" value="10">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="quiz-question-maker-box bg-slate-50 margin-top" style="padding:16px; border:1px solid var(--slate-200); border-radius:8px;">
+                                        <h4 class="font-bold text-primary" style="font-size:0.8rem; margin-bottom:8px;">السؤال الأول (متعدد الخيارات)</h4>
+                                        <input type="text" id="quiz-q1-text" class="form-control" placeholder="اكتب نص السؤال هنا...">
+                                        <div class="options-inputs-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px;">
+                                            <input type="text" id="quiz-q1-opt0" class="form-control input-sm" placeholder="الخيار الأول (أ)">
+                                            <input type="text" id="quiz-q1-opt1" class="form-control input-sm" placeholder="الخيار الثاني (ب)">
+                                            <input type="text" id="quiz-q1-opt2" class="form-control input-sm" placeholder="الخيار الثالث (ج)">
+                                        </div>
+                                        <div class="form-group margin-top-sm" style="display:flex; align-items:center; gap:10px;">
+                                            <label for="quiz-q1-correct" class="font-bold" style="font-size:0.75rem;">الإجابة الصحيحة:</label>
+                                            <select id="quiz-q1-correct" class="form-control inline-select input-sm" style="width:120px;">
+                                                <option value="0">الخيار الأول</option>
+                                                <option value="1">الخيار الثاني</option>
+                                                <option value="2">الخيار الثالث</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-navy btn-full margin-top" id="btn-teacher-publish-quiz">نشر واعتماد الاختبار للطلاب</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h3 class="card-title text-navy">📊 درجات اختبارات الطلاب المنشورة</h3>
+                                </div>
+                                <div class="card-body" style="padding:10px;">
+                                    <div class="table-responsive">
+                                        <table class="data-table" id="teacher-published-quizzes-ledger" style="font-size:0.7rem;">
+                                            <thead>
+                                                <tr>
+                                                    <th>اسم الطالب</th>
+                                                    <th>الدرجة</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Dynamic scores from completed student quizzes -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 6-C: Teacher Leave Request -->
+                <section id="teacher-leave-request" class="panel-section">
+                    <div class="card" style="max-width: 600px; margin: 0 auto;">
+                        <div class="card-header border-bottom bg-slate-50">
+                            <h3 class="card-title text-gold">🏥 تقديم طلب إجازة طارئ (رسمي)</h3>
+                            <p class="card-subtitle">إرسال طلب غياب مبرر للمدير للموافقة وتكليف معلم بديل</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="font-bold" style="font-size:0.75rem;">تاريخ الغياب المطلوب:</label>
+                                <input type="text" id="teacher-leave-date" class="form-control margin-top-sm" value="الاثنين، 1 حزيران 2026">
+                            </div>
+                            <div class="form-group margin-top">
+                                <label class="font-bold" style="font-size:0.75rem;">الحصة المستهدفة بالغياب:</label>
+                                <select id="teacher-leave-period" class="form-control margin-top-sm">
+                                    <option value="1">الحصة الأولى (8:00)</option>
+                                    <option value="2">الحصة الثانية (8:50)</option>
+                                    <option value="3">الحصة الثالثة (9:40)</option>
+                                    <option value="4">الحصة الرابعة (10:30)</option>
+                                    <option value="5">الحصة الخامسة (11:20)</option>
+                                    <option value="6">الحصة السادسة (12:10)</option>
+                                </select>
+                            </div>
+                            <div class="form-group margin-top">
+                                <label class="font-bold" style="font-size:0.75rem;">السبب والظرف الطارئ:</label>
+                                <textarea id="teacher-leave-reason" rows="3" class="form-control margin-top-sm" placeholder="أدخل تفاصيل السبب (عذر طبي، ظرف عائلي طارئ)..."></textarea>
+                            </div>
+                            <button class="btn btn-gold btn-full margin-top" onclick="teacherSubmitLeaveRequest()" style="background-color:var(--warning); color:white;">تقديم طلب الإجازة للمدير</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 7: Teacher Grade Input Board -->
+                <section id="teacher-grades-input" class="panel-section">
+                    <div class="card">
+                        <div class="card-header border-bottom justify-between">
+                            <h2 class="card-title text-navy" data-i18n="teacher_grade_entry_title">لوحة رصد وإدخال درجات الطلاب (10/10)</h2>
+                            <button class="btn btn-navy btn-sm" id="save-grades-btn" data-i18n="btn_save_grades">حفظ واعتماد الدرجات</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="teacher-grade-input-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_student_name">اسم الطالب</th>
+                                        <th data-i18n="th_student_id">الرقم الدراسي</th>
+                                        <th data-i18n="th_current_val">الدرجة الحالية (10)</th>
+                                        <th data-i18n="th_new_val">الدرجة الجديدة (من 10)</th>
+                                        <th data-i18n="th_behavior_note">ملاحظة سلوكية خاصة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Filled dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 8: Teacher Attendance Input Board -->
+                <section id="teacher-attendance-input" class="panel-section">
+                    <div class="card">
+                        <div class="card-header border-bottom justify-between">
+                            <h2 class="card-title text-navy" data-i18n="teacher_attendance_entry">تسجيل الغياب والحضور اليومي - الصف الخامس أ</h2>
+                            <button class="btn btn-emerald btn-sm" id="save-attendance-btn" data-i18n="btn_save_attendance">حفظ وتأكيد سجل الحضور</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="teacher-attendance-input-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_student_name">اسم الطالب</th>
+                                        <th>حالة الحضور</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Filled dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 9: Principal Stats Dashboard -->
+                <section id="principal-dashboard" class="panel-section">
+                    
+                    <!-- EMERGENCY DIGITAL MODE SWITCH -->
+                    <div class="card padding-large margin-bottom" style="border:2px solid var(--danger); background-color:var(--danger-light);">
+                        <div class="justify-between" style="flex-wrap:wrap; gap:16px;">
+                            <div>
+                                <h2 class="text-danger font-bold" style="font-size:1.15rem;">🚨 مفتاح تفعيل نظام الطوارئ الرقمي والتعليم عن بعد</h2>
+                                <p class="text-slate font-bold" style="font-size:0.75rem;">تفعيل this switch shifts the entire K-12 system into live remote mode, prompting teachers and students to join active lecture whiteboard streams.</p>
+                            </div>
+                            <div class="emergency-switch-wrapper" style="display:flex; align-items:center; gap:12px;">
+                                <span class="font-bold text-navy" id="emergency-switch-status-label">مغلق (تعليم حضوري)</span>
+                                <input type="checkbox" id="emergency-mode-toggle" style="width:50px; height:26px; cursor:pointer;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="principal-overview bg-navy text-white card padding-large margin-bottom">
+                        <h2 data-i18n="principal_welcome">مرحباً، الأستاذ أبو بكر الهاشمي</h2>
+                        <p data-i18n="principal_sub">مدير مدرسة الرشيد الابتدائية للبنين</p>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-navy-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="total_students_label">إجمالي الطلاب</span>
+                                <h3 class="stat-value">342 طالب</h3>
+                                <span class="stat-sub text-emerald" data-i18n="growth_stat">12+ تسجيل جديد</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-emerald-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="total_teachers_label">الهيئة التدريسية</span>
+                                <h3 class="stat-value text-emerald">24 معلم</h3>
+                                <span class="stat-sub text-slate" data-i18n="teachers_active">100% متواجد اليوم</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-gold-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="total_classes_label">الفصول والقاعات الدراسية</span>
+                                <h3 class="stat-value text-gold">12 صف</h3>
+                                <span class="stat-sub text-slate" data-i18n="classes_rooms">12 قاعة مخصصة</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-light">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            </div>
+                            <div class="stat-details">
+                                <span class="stat-title" data-i18n="school_avg_attendance">متوسط حضور المدرسة</span>
+                                <h3 class="stat-value text-primary">94.8%</h3>
+                                <span class="stat-sub text-emerald" data-i18n="attendance_satisfactory">أعلى من الأسبوع الماضي</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logs activity -->
+                    <div class="card">
+                        <div class="card-header border-bottom">
+                            <h2 class="card-title" data-i18n="school_log_events">سجل النشاط الإداري اليومي</h2>
+                        </div>
+                        <div class="admin-activity-logs" id="admin-activity-logs">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 9-A: Principal Classroom & Student Search Directory Panel -->
+                <section id="principal-classroom-directory" class="panel-section">
+                    <div class="dashboard-grid">
+                        <!-- Left side: Expandable Classroom Accordions Drawers -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom bg-slate-50 justify-between">
+                                    <div>
+                                        <h3 class="card-title text-navy">📁 الدليل المدرسي الشامل للصفوف والشعب الدراسية</h3>
+                                        <p class="card-subtitle">تصفح قوائم طلاب المدرسة موزعة حسب الشعب الإدارية مع تفاصيل المعلم المرشد</p>
+                                    </div>
+                                    <span class="badge badge-navy">وزارة التربية</span>
+                                </div>
+                                <div class="card-body" id="principal-class-accordions-container">
+                                    <!-- Accordions will render dynamically in app.js -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right side: Student Parent Contacts Search engine -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h3 class="card-title text-navy">🔍 محرك البحث السريع والملفات الشخصية للطلبة</h3>
+                                    <p class="card-subtitle">البحث المباشر باسم الطالب أو رقمه لعرض سجلاته الطبية وبيانات ولي أمره وهاتفه فوراً</p>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <input type="text" id="principal-search-student-input" class="form-control" placeholder="أدخل اسم الطالب أو الرقم الدراسي...">
+                                        <button class="btn btn-navy btn-full margin-top-sm" onclick="principalSearchStudent()">ابحث في السجلات</button>
+                                    </div>
+                                    
+                                    <!-- Profile result container -->
+                                    <div id="principal-student-search-result" class="margin-top">
+                                        <div class="text-center text-slate font-bold" style="padding:20px; border:1px dashed var(--slate-300); border-radius:6px; font-size:0.75rem; line-height:1.4;">
+                                            🔍 الرجاء إدخال اسم الطالب أو رقمه الدراسي لبدء البحث الفوري وعرض البطاقة الأكاديمية والصحية.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 9-B: Student Okul ve Sınıf Nakil Portal -->
+                <section id="principal-student-transfers" class="panel-section">
+                    <div class="dashboard-grid">
+                        <!-- Left side: Nakil Transfer approvals ledger -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom bg-slate-50 justify-between">
+                                    <div>
+                                        <h3 class="card-title text-navy">🔄 سجل إجراءات وطلبات النقل والتحويل (النشطة والسابقة)</h3>
+                                        <p class="card-subtitle">مراجعة طلبات التحويل الداخلي بين الشعب أو النقل الخارجي بين المدارس واعتمادها لتحديث النظام</p>
+                                    </div>
+                                    <span class="badge badge-navy" id="principal-pending-transfers-badge">0 معلق</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="data-table" id="principal-student-transfers-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>اسم الطالب</th>
+                                                    <th>نوع النقل</th>
+                                                    <th>من (الحالي)</th>
+                                                    <th>إلى (الجهة المطلوبة)</th>
+                                                    <th>السبب الدراسي</th>
+                                                    <th>الحالة والإجراء</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Populated dynamically in app.js -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right side: Submit new Transfer Request -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h3 class="card-title text-navy">📝 تقديم طلب نقل / تغيير شعبة جديد</h3>
+                                    <p class="card-subtitle">إطلاق معاملة نقل رسمية لطالب داخل أروقة المدرسة أو إلى مدرسة أخرى</p>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label class="font-bold" style="font-size:0.75rem;">اختر الطالب:</label>
+                                        <select id="transfer-student-select" class="form-control margin-top-sm" onchange="toggleTransferDestinationFields()">
+                                            <option value="class">نقل شعبة داخلي (نقل صفوف)</option>
+                                            <option value="school">نقل خارجي إلى مدرسة أخرى</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <!-- Dynamic fields based on type -->
+                                    <div class="form-group margin-top" id="transfer-class-destination-group">
+                                        <label class="font-bold" style="font-size:0.75rem;">الصف والشعبة المستهدفة:</label>
+                                        <select id="transfer-target-class" class="form-control margin-top-sm">
+                                            <option value="الخامس أ">الخامس أ</option>
+                                            <option value="الخامس ب">الخامس ب</option>
+                                            <option value="السادس أ">السادس أ</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group margin-top hidden" id="transfer-school-destination-group">
+                                        <label class="font-bold" style="font-size:0.75rem;">اسم المدرسة المستهدفة والمديرية:</label>
+                                        <input type="text" id="transfer-target-school" class="form-control margin-top-sm" placeholder="مثال: مدرسة المأمون الابتدائية - الكرخ الأولى">
+                                    </div>
+                                    
+                                    <div class="form-group margin-top">
+                                        <label class="font-bold" style="font-size:0.75rem;">السبب والظرف الإداري:</label>
+                                        <textarea id="transfer-reason" rows="3" class="form-control margin-top-sm" placeholder="اكتب مبررات النقل (تقريب مكان السكن، رغبة ولي الأمر)..."></textarea>
+                                    </div>
+                                    
+                                    <button class="btn btn-navy btn-full margin-top" onclick="submitStudentTransferRequest()">تقديم المعاملة للمراجعة</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 9-C: Principal leaves management panel -->
+                <section id="principal-leaves-directory" class="panel-section">
+                    <!-- PRINCIPAL TEACHER LEAVES APPROVALS & SMART SUBSTITUTION PORTAL -->
+                    <div class="card margin-bottom">
+                        <div class="card-header border-bottom bg-slate-50 justify-between">
+                            <div>
+                                <h2 class="card-title text-gold">🏥 إدارية طلبات إجازات المعلمين وتعيين البدلاء الأكاديميين</h2>
+                                <p class="card-subtitle">مراجعة طلبات الغياب المرفوعة من الكادر وتكليف معلمين بدلاء لمنع تضارب الحصص</p>
+                            </div>
+                            <span class="badge badge-gold" id="principal-pending-leaves-badge">0 معلق</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table" id="principal-leaves-approvals-table">
+                                    <thead>
+                                        <tr>
+                                            <th>المعلم طالب الإجازة</th>
+                                            <th>تاريخ الغياب</th>
+                                            <th>الحصة</th>
+                                            <th>السبب والظرف</th>
+                                            <th>الحالة والإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Will render Mr. Ahmed Salman leave requests dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 10: Principal Auto Timetable Scheduler -->
+                <section id="principal-timetable" class="panel-section">
+                    <div class="card">
+                        <div class="card-header border-bottom justify-between">
+                            <div class="header-titles">
+                                <h2 class="card-title" data-i18n="scheduler_title">أداة جدولة توزيع الحصص الدراسية التلقائية</h2>
+                                <p class="card-subtitle">روبوت الذكاء الاصطناعي لجدولة المواد للطلاب والمعلمين دون تضارب</p>
+                            </div>
+                            <div class="timetable-header-actions" style="display:flex; gap:10px;">
+                                <button class="btn btn-navy flex-align-center" id="trigger-manual-edit-btn">تعديل يدوي للحصص</button>
+                                <button class="btn btn-emerald flex-align-center" id="trigger-auto-schedule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="margin-left-xs"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                    <span>تشغيل بوت الجدولة التلقائي</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TIMETABLE SCHEDULER BOT SETTINGS FORM -->
+                        <div class="card-body bg-slate-light border-bottom" id="timetable-bot-controls" style="padding:16px;">
+                            <h3 class="font-bold text-navy" style="font-size:0.85rem; margin-bottom:10px;">إعدادات خوارزمية البوت لتوزيع الحصص الأسبوعية:</h3>
+                            <div class="timetable-settings-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;">
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">عدد الفصول (Sınıf Adedi):</label>
+                                    <select id="bot-setting-classes" class="form-control margin-top-sm">
+                                        <option value="3" selected>٣ صفوف (الخامس أ، الخامس ب، السادس أ)</option>
+                                        <option value="4">٤ صفوف (أ، ب، ج، د)</option>
+                                        <option value="6">٦ صفوف (كامل المدرسة)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">عدد الكادر التدريسي (Öğretmen Sayısı):</label>
+                                    <select id="bot-setting-teachers" class="form-control margin-top-sm">
+                                        <option value="5" selected>٥ معلمين نشطين تخصصيين</option>
+                                        <option value="8">٨ معلمين (تغطية كاملة للمواد)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-bold" style="font-size:0.75rem;">طريقة التوزيع (Dağıtım Modu):</label>
+                                    <select id="bot-setting-mode" class="form-control margin-top-sm">
+                                        <option value="normal" selected>الدوام الحضوري القياسي (٦ حصص)</option>
+                                        <option value="online">التعليم الإلكتروني للطوارئ (٤ حصص)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="scheduler-progress-bar-container hidden" id="scheduler-progress-box">
+                            <div class="progress-details justify-between">
+                                <span class="progress-status" id="scheduler-progress-status" data-i18n="scheduling_running">جاري توزيع المواد الحصص...</span>
+                                <span class="progress-percentage" id="scheduler-progress-pct">0%</span>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" id="scheduler-progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- SEPARATE PROGRAMS VIEWS CHOOSE -->
+                        <div class="card-header border-bottom bg-white justify-between" style="padding:12px 28px;">
+                            <div class="timetable-view-selector" style="display:flex; gap:16px;">
+                                <button class="filter-btn active" id="btn-view-students-program" onclick="setTimetableFilterMode('student')">👨‍🎓 جدول الصفوف الطلابية</button>
+                                <button class="filter-btn" id="btn-view-teachers-program" onclick="setTimetableFilterMode('teacher')">👨‍🏫 جدول معلمي المواد</button>
+                            </div>
+                            <div class="timetable-filter-dropdowns">
+                                <!-- Student class filter dropdown -->
+                                <div id="students-program-dropdown-box">
+                                    <label for="select-student-class-grid" class="font-bold" style="font-size:0.75rem; margin-left:8px;">اختر الصف:</label>
+                                    <select id="select-student-class-grid" class="form-control inline-select input-sm" onchange="changeFilterTimetableGrid()">
+                                        <option value="الخامس أ" selected>الصف الخامس - أ</option>
+                                        <option value="الخامس ب">الصف الخامس - ب</option>
+                                        <option value="السادس أ">الصف السادس - أ</option>
+                                    </select>
+                                </div>
+                                <!-- Teacher filter dropdown -->
+                                <div id="teachers-program-dropdown-box" class="hidden">
+                                    <label for="select-teacher-name-grid" class="font-bold" style="font-size:0.75rem; margin-left:8px;">اختر المعلم:</label>
+                                    <select id="select-teacher-name-grid" class="form-control inline-select input-sm" onchange="changeFilterTimetableGrid()">
+                                        <option value="أ. أحمد سلمان" selected>أ. أحمد سلمان (رياضيات/علوم)</option>
+                                        <option value="أ. زينب الكناني">أ. زينب الكناني (عربي وقراءة)</option>
+                                        <option value="أ. عمر الفاروق">أ. عمر الفاروق (إسلامية وقرآن)</option>
+                                        <option value="أ. مريم الياسري">أ. مريم الياسري (إنكليزي)</option>
+                                        <option value="أ. خالد العبيدي">أ. خالد العبيدي (اجتماعيات)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timetable grid output -->
+                        <div class="timetable-grid-output-wrapper">
+                            <div class="table-responsive">
+                                <table class="timetable-output-table" id="principal-timetable-grid">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="th_class_room">الحصة / اليوم</th>
+                                            <th data-i18n="th_period_1">الحصة الأولى (8:00)</th>
+                                            <th data-i18n="th_period_2">الحصة الثانية (8:50)</th>
+                                            <th data-i18n="th_period_3">الحصة الثالثة (9:40)</th>
+                                            <th data-i18n="th_period_4">الحصة الرابعة (10:30)</th>
+                                            <th data-i18n="th_period_5">الحصة الخامسة (11:20)</th>
+                                            <th data-i18n="th_period_6">الحصة السادسة (12:10)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic matrix generator -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tab 11: Principal Announcements Compose screen -->
+                <section id="principal-announcements" class="panel-section">
+                    <div class="dashboard-grid">
+                        
+                        <!-- Compose notice -->
+                        <div class="dashboard-col-small">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="announce_create_title">كتابة إعلان رسمي جديد</h2>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label for="ann-title" data-i18n="form_title_lbl">عنوان الإعلان</label>
+                                        <input type="text" id="ann-title" class="form-control" placeholder="أدخل العنوان...">
+                                    </div>
+                                    <div class="form-group margin-top">
+                                        <label for="ann-content" data-i18n="form_content_lbl">تفاصيل الإعلان</label>
+                                        <textarea id="ann-content" rows="4" class="form-control" placeholder="اكتب تفاصيل الإعلان هنا..."></textarea>
+                                    </div>
+                                    <div class="form-group margin-top">
+                                        <label for="ann-category" data-i18n="form_tag_lbl">نوع الإعلان</label>
+                                        <select id="ann-category" class="form-control">
+                                            <option value="event" data-i18n="tag_event">نشاط / فعالية</option>
+                                            <option value="exam" data-i18n="tag_exam">جدول امتحانات</option>
+                                            <option value="urgent" data-i18n="tag_urgent">عاجل وهام</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-navy btn-full margin-top" id="submit-announce-btn" data-i18n="btn_post_announce">نشر الإعلان فوراً</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- notices admin directory -->
+                        <div class="dashboard-col-large">
+                            <div class="card">
+                                <div class="card-header border-bottom">
+                                    <h2 class="card-title" data-i18n="announce_active_title">الإعلانات النشطة الحالية</h2>
+                                </div>
+                                <div class="announcements-admin-list" id="announcements-admin-list">
+                                    <!-- Dynamic admin lists with Edit / Delete actions -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ==================== SHARED MESSAGING HUB ==================== -->
+
+                <!-- Tab 12: Messaging Portal -->
+                <section id="shared-chat" class="panel-section">
+                    <div class="chat-hub-wrapper">
+                        <div class="chat-contacts-sidebar">
+                            <div class="chat-search">
+                                <input type="text" id="chat-contact-search" class="form-control" placeholder="ابحث عن اسم...">
+                            </div>
+                            <div class="contacts-list" id="chat-contacts-list">
+                                <!-- Contact list -->
+                            </div>
+                        </div>
+
+                        <div class="chat-conversation-box">
+                            <div class="conversation-header" id="chat-active-header">
+                                <!-- Conversation header dynamic info -->
+                            </div>
+                            <div class="conversation-messages" id="chat-messages-container">
+                                <!-- Bubbles -->
+                            </div>
+                            <div class="conversation-input-box">
+                                <input type="text" id="chat-message-input" class="form-control chat-input" placeholder="اكتب رسالتك هنا...">
+                                <button class="btn btn-navy btn-chat-send" id="chat-send-btn">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== POPUPS & MODALS ==================== -->
+
+    <!-- Health Modal -->
+    <div class="modal-backdrop hidden" id="health-modal">
+        <div class="modal-card">
+            <div class="modal-header border-bottom">
+                <div class="modal-title-box">
+                    <h2 class="modal-title text-navy" data-i18n="health_modal_title">البطاقة الصحية والوقائية للطالب</h2>
+                    <p class="text-slate font-bold" style="font-size: 0.65rem; margin-top:2px;">🏛️ مدرسة الرشيد الابتدائية | وزارة التربية والتعليم</p>
+                </div>
+                <button class="modal-close" id="health-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="health-profile-card">
+                    <div class="health-meta-item"><strong>فصيلة الدم (Blood Type):</strong> <span class="badge badge-gold font-bold">O+</span></div>
+                    <div class="health-meta-item"><strong>الحساسية (Allergies):</strong> <span class="text-danger" data-i18n="health_allergy">حساسية ضد البنسلين والقمح</span></div>
+                    <div class="health-meta-item"><strong>الحالة الصحية العامة:</strong> <span class="text-emerald" data-i18n="health_general">سليم ومعافى، لا يعاني من أمراض مزمنة</span></div>
+                    <div class="health-meta-item"><strong>سجل التحصينات (Vaccinations):</strong> <span data-i18n="health_vaccines">مكتمل جميع اللقاحات المدرسية الإلزامية لعام 2026</span></div>
+                    
+                    <div class="emergency-contacts margin-top border-top padding-top-sm">
+                        <h4 class="text-navy" data-i18n="emergency_contacts_title">أرقام الاتصال بالطوارئ (Veli Numaraları):</h4>
+                        <div class="contact-num"><strong>رقم هاتف الأب (الهاتف الرئيسي):</strong> <span>+964 770 123 4567</span></div>
+                        <div class="contact-num"><strong>رقم هاتف الأم:</strong> <span>+964 780 987 6543</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GIANT PROFESSIONAL E-BOOK READER MODAL -->
+    <div class="modal-backdrop hidden" id="book-reader-modal">
+        <div class="modal-card book-reader-card">
+            <div class="modal-header border-bottom bg-slate-50 justify-between">
+                <div>
+                    <h2 class="modal-title" id="reader-book-title">تصفح الكتاب الدراسي الرقمي</h2>
+                    <p class="text-slate font-bold" style="font-size:0.7rem; margin-top:2px;">الجمهورية العراقية | المناهج الرسمية الموحدة</p>
+                </div>
+                <div class="reader-header-actions" style="display:flex; align-items:center; gap:24px;">
+                    <!-- Theme switches -->
+                    <div class="theme-toggles" style="display:flex; gap:8px;">
+                        <button class="btn btn-sm btn-navy" onclick="setReaderTheme('light')" style="background-color:#fff; color:#333; border:1px solid #ddd;">نهاري</button>
+                        <button class="btn btn-sm btn-navy" onclick="setReaderTheme('sepia')" style="background-color:#F4ECD8; color:#5B4636; border:1px solid #E4DCC8;">ورقي</button>
+                        <button class="btn btn-sm btn-navy" onclick="setReaderTheme('dark')" style="background-color:#222; color:#eee; border:1px solid #444;">ليلي</button>
+                    </div>
+                    <span class="reader-progress-indicator"><span data-i18n="page_label">الصفحة:</span> <span id="reader-current-page">1</span> / <span id="reader-total-pages">148</span></span>
+                    <!-- CORRECTION OF CLOSE BUTTON BINDING ID BUG! -->
+                    <button class="modal-close" id="book-reader-modal-close" style="font-size: 2.2rem;">&times;</button>
+                </div>
+            </div>
+            
+            <div class="reader-workspace-layout" style="display:grid; grid-template-columns: 240px 1fr 240px; height:calc(92vh - 120px);">
+                <!-- Left Sidebar: Outline Chapters -->
+                <div class="reader-outline-sidebar bg-slate-50 border-left" style="border-left:1px solid var(--slate-200); padding:16px; overflow-y:auto; font-size:0.75rem; text-align:right;">
+                    <h4 class="font-bold text-primary" style="margin-bottom:12px; border-bottom:1px solid var(--slate-200); padding-bottom:6px;">فهرس فصول الكتاب</h4>
+                    <div class="chapter-item active" style="padding:6px 0; cursor:pointer; color:var(--primary); font-weight:bold;">الفصل الأول: قواعد الأساسيات الكبرى</div>
+                    <div class="chapter-item" style="padding:6px 0; cursor:pointer;">الفصل الثاني: العمليات الحسابية والكسور</div>
+                    <div class="chapter-item" style="padding:6px 0; cursor:pointer;">الفصل الثالث: الهندسة والمسائل التطبيقية</div>
+                    <div class="chapter-item" style="padding:6px 0; cursor:pointer;">ملحق: المراجعة وحلول الأسئلة الإقليمية</div>
+                </div>
+
+                <!-- Middle Panel: Page content / PDF iframe -->
+                <div class="modal-body reader-body bg-slate-light" style="height:100%;">
+                    <div class="book-page-viewer" id="book-page-viewer" style="height:100%; border-radius:0; box-shadow:none;">
+                        <!-- Illustrated pages or PDF object frame (takes 100% space) -->
+                    </div>
+                </div>
+
+                <!-- Right Sidebar: Study Notes -->
+                <div class="reader-notes-sidebar bg-slate-50 border-right" style="border-right:1px solid var(--slate-200); padding:16px; display:flex; flex-direction:column; gap:10px; font-size:0.75rem; text-align:right;">
+                    <h4 class="font-bold text-primary" style="border-bottom:1px solid var(--slate-200); padding-bottom:6px;">مفكرتي وملاحظاتي الدراسية</h4>
+                    
+                    <div class="reader-note-adder" style="flex-direction:column; gap:6px;">
+                        <input type="text" id="reader-quick-note" class="form-control input-sm" style="width:100%;" placeholder="اكتب ملاحظة دراسية سريعة...">
+                        <button class="btn btn-emerald btn-sm btn-full" id="btn-add-reader-note" data-i18n="btn_save_note">حفظ الملاحظة</button>
+                    </div>
+
+                    <div class="notes-history-list" id="reader-notes-history" style="flex-grow:1; overflow-y:auto; margin-top:10px; border-top:1px dashed var(--slate-300); padding-top:10px;">
+                        <div style="font-style:italic; color:var(--slate-600); text-align:center;">لا توجد ملاحظات مسجلة حالياً لهذه الصفحة.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer border-top justify-between bg-slate-50" style="padding:14px 28px;">
+                <button class="btn btn-navy btn-sm" id="btn-prev-page" data-i18n="btn_prev_page">الصفحة السابقة</button>
+                <div style="font-size:0.75rem; color:var(--slate-600);">تصفح آمن ميسر بفضل نظام إدارة المناهج العراقية الموحدة</div>
+                <button class="btn btn-navy btn-sm" id="btn-next-page" data-i18n="btn_next_page">الصفحة التالية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONLINE QUIZ SOLVER MODAL -->
+    <div class="modal-backdrop hidden" id="quiz-solver-modal">
+        <div class="modal-card" style="max-width: 600px;">
+            <div class="modal-header border-bottom justify-between">
+                <div>
+                    <h2 class="modal-title" id="quiz-modal-title">اختبار الكسور العشرية</h2>
+                    <p class="text-slate font-bold" id="quiz-modal-subtitle" style="font-size:0.7rem; margin-top:2px;">⏱️ الوقت المتبقي: 10 دقائق</p>
+                </div>
+                <button class="modal-close" id="quiz-solver-modal-close" onclick="document.getElementById('quiz-solver-modal').classList.add('hidden')">&times;</button>
+            </div>
+            
+            <div class="modal-body" id="quiz-modal-body" style="max-height:60vh; overflow-y:auto; padding:20px;">
+                <!-- Multiple choice questions -->
+            </div>
+            
+            <div class="modal-footer border-top text-left" id="quiz-modal-footer">
+                <button class="btn btn-emerald" id="btn-submit-quiz" data-i18n="btn_submit_quiz">إرسال الإجابات وإنهاء الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ SCORECARD DETAIL MODAL -->
+    <div class="modal-backdrop hidden" id="quiz-scorecard-modal">
+        <div class="modal-card" style="max-width: 620px;">
+            <div class="modal-header border-bottom bg-slate-50 justify-between">
+                <div>
+                    <h2 class="modal-title text-success" style="font-size: 1.25rem;">📝 التقرير التحليلي للدرجة وبطاقة الأداء الأكاديمي</h2>
+                    <p class="text-slate font-bold" style="font-size: 0.7rem; margin-top: 2px;">تغذية راجعة فورية ومراجعة المفاهيم العلمية للاختبار</p>
+                </div>
+                <button class="modal-close" id="quiz-scorecard-close" onclick="closeQuizScorecard()">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height:65vh; overflow-y:auto;">
+                <div class="scorecard-summary-card text-center" style="padding:20px; border-radius:8px; background-color:var(--success-light); border:1px solid var(--success); margin-bottom:20px;">
+                    <span style="font-size:0.9rem; font-weight:700; color:var(--success);">الدرجة الإجمالية المحققة:</span>
+                    <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--success); margin: 6px 0;" id="scorecard-marks-display">9.0 / 10</h2>
+                    <p style="font-size:0.75rem; color:var(--slate-800);" id="scorecard-comment-display">ممتاز وتفوق باهر! متمكن من مهارات جمع وتعديل الكسور.</p>
+                </div>
+
+                <h4 class="font-bold text-navy" style="font-size:0.85rem; margin-bottom:10px;">تحليل الأسئلة والمراجعة العلمية:</h4>
+                <div id="scorecard-breakdown-container" style="display:flex; flex-direction:column; gap:12px;">
+                    <!-- Renders questions review breakdown -->
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-navy" onclick="closeQuizScorecard()">إغلاق وتحديث سجل الدرجات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT ACTIVE ONLINE CLASSROOM MODAL -->
+    <div class="modal-backdrop hidden" id="student-live-classroom-modal">
+        <div class="modal-card book-reader-card" style="max-width: 900px; width: 95%;">
+            <div class="modal-header border-bottom bg-emerald justify-between" style="color:white; background-color:var(--success);">
+                <div>
+                    <h2 class="modal-title" style="color:white;" id="student-classroom-live-title">قاعة البث التفاعلية المباشرة - الكسور العشرية</h2>
+                    <p style="font-size:0.7rem; color:rgba(255,255,255,0.85);">مدرسة الرشيد للبنين | المشرف الأكاديمي: أ. أحمد سلمان</p>
+                </div>
+                <button class="modal-close" style="color:white;" id="student-live-classroom-close" onclick="document.getElementById('student-live-classroom-modal').classList.add('hidden')">&times;</button>
+            </div>
+            
+            <div class="modal-body" style="padding:0; height:460px; overflow:hidden;">
+                <div class="student-live-grid" style="display:grid; grid-template-columns: 1.8fr 1.2fr; height:100%;">
+                    
+                    <!-- Left: Teacher Whiteboard receiver -->
+                    <div class="live-whiteboard-receiver bg-slate-800" style="background-color:#1E293B; display:flex; flex-direction:column; height:100%; position:relative;">
+                        <div class="whiteboard-header justify-between" style="padding:10px 16px; background-color:rgba(0,0,0,0.3); border-bottom:1px solid rgba(255,255,255,0.1);">
+                            <span style="font-size:0.75rem; color:var(--success-light); font-weight:700;">📡 شاشة البث واللوح التفاعلي للمعلم (مباشر)</span>
+                        </div>
+                        <div class="whiteboard-canvas-receiver-container" style="flex-grow:1; display:flex; justify-content:center; align-items:center; padding:16px;">
+                            <canvas id="student-whiteboard-canvas-mirror" width="480" height="280" style="border:1px dashed var(--slate-600); border-radius:4px; max-width:100%; max-height:100%; width:100%; height:280px; background-color:#1F2937;"></canvas>
+                        </div>
+                        <!-- Live Poll Alert popup -->
+                        <div class="student-live-poll-alert hidden" id="student-classroom-poll-overlay" style="position:absolute; bottom:12px; left:12px; right:12px; background-color:var(--warning-light); border:1px solid var(--warning); border-radius:8px; padding:12px; box-shadow:var(--shadow-lg);">
+                            <div class="justify-between" style="border-bottom:1px dashed var(--warning); padding-bottom:6px; margin-bottom:6px;">
+                                <span style="font-size:0.75rem; font-weight:800; color:var(--warning);">✏️ استطلاع رأي وسؤال سريع للمطابقة:</span>
+                            </div>
+                            <p class="font-bold text-slate" id="student-classroom-poll-question" style="font-size:0.8rem; margin-bottom:8px;">هل ناتج ضرب ٠.٣ × ٤ يساوي ١.٢؟</p>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn btn-emerald btn-sm" onclick="submitStudentLivePollResponse('نعم')">نعم (صح)</button>
+                                <button class="btn btn-navy btn-sm" style="background-color:var(--danger);" onclick="submitStudentLivePollResponse('لا')">لا (خطأ)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Chat feeds and Lesson attachments -->
+                    <div class="live-chat-panel bg-white" style="display:flex; flex-direction:column; height:100%; border-right:1px solid var(--slate-200);">
+                        <div class="chat-header justify-between" style="padding:10px 16px; background-color:var(--slate-50); border-bottom:1px solid var(--slate-200);">
+                            <span style="font-size:0.75rem; font-weight:700; color:var(--primary);">💬 المحادثة المباشرة والأسئلة</span>
+                            <span class="badge badge-emerald">شات فعال</span>
+                        </div>
+                        
+                        <div class="chat-messages-receiver-container" id="student-live-classroom-chat-feed" style="flex-grow:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;">
+                            <!-- Mocks chat bubbles -->
+                        </div>
+                        
+                        <div class="classroom-chat-input-bar border-top" style="padding:10px 16px; display:flex; gap:8px; background-color:var(--slate-50);">
+                            <input type="text" id="student-classroom-chat-input" class="form-control input-sm" style="flex-grow:1;" placeholder="اكتب سؤالك أو مشاركتك...">
+                            <button class="btn btn-navy btn-sm" onclick="sendStudentClassroomLiveMsg()">إرسال</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div class="modal-footer border-top justify-between" style="background-color:var(--slate-50);">
+                <div style="font-size:0.75rem; color:var(--slate-600);">📚 ملفات ومذكرات الدرس النشطة: <a href="./books/math_grade2.pdf" target="_blank" class="text-primary font-bold">كتاب الرياضيات الثاني الابتدائي.pdf</a></div>
+                <button class="btn btn-navy btn-sm" style="background-color:var(--danger);" id="student-live-classroom-close-footer" onclick="document.getElementById('student-live-classroom-modal').classList.add('hidden')">مغادرة الفصل الدراسي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER HOMEWORK EVALUATION / GRADING MODAL -->
+    <div class="modal-backdrop hidden" id="teacher-homework-grading-modal">
+        <div class="modal-card" style="max-width: 540px;">
+            <div class="modal-header border-bottom justify-between">
+                <div>
+                    <h2 class="modal-title">تصحيح وتقييم دفتر الواجب المنزلي</h2>
+                    <p class="text-slate font-bold" id="grading-student-title" style="font-size:0.7rem;">الطالب: مصطفى علي حيدر</p>
+                </div>
+                <button class="modal-close" id="homework-grading-modal-close" onclick="closeHomeworkGradingModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="hw-submission-preview-box text-center bg-slate-light" style="padding:16px; border-radius:6px; border:1px dashed var(--slate-300);">
+                    <h4 class="font-bold text-navy" style="font-size:0.8rem; margin-bottom:8px;">ملف تسليم الطالب المرفوع (صورة الدفتر):</h4>
+                    <div style="background-color:white; border:1px solid #ddd; padding:12px; border-radius:4px; max-width:240px; margin:0 auto; text-align:right; font-family:monospace; font-size:0.65rem; line-height:1.4; box-shadow:var(--shadow-sm);">
+                        <span style="color:var(--primary); font-weight:bold;">الواجب: ضرب الكسور</span><br>
+                        الجواب ١: ٠.٣ × ٣ = ٠.٩  (صح)<br>
+                        الجواب ٢: ٠.٥ × ٤ = ٢.٠  (صح)<br>
+                        الجواب ٣: ٠.١ × ٥ = ٠.٥  (صح)<br>
+                        <span style="color:var(--success); font-weight:bold; font-size:0.55rem;">-- تم حل جميع التمارين بنجاح --</span>
+                    </div>
+                </div>
+
+                <div class="form-group margin-top-sm">
+                    <label for="grading-score-input" class="font-bold">الدرجة المرصودة للواجب (من 10):</label>
+                    <select id="grading-score-input" class="form-control margin-top-sm">
+                        <option value="10">١٠ / ١٠ (ممتاز كاملة)</option>
+                        <option value="9.5" selected>٩.٥ / ١٠ (عمل رائع)</option>
+                        <option value="9">٩.٠ / ١٠ (جيد جداً)</option>
+                        <option value="8.5">٨.٥ / ١٠</option>
+                        <option value="7">٧.٠ / ١٠</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="grading-feedback-input" class="font-bold">التغذية الراجعة وكتابة تعليق المعلم:</label>
+                    <textarea id="grading-feedback-input" rows="3" class="form-control margin-top-sm" placeholder="أدخل تعليق المعلم الدراسي..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-navy" onclick="submitHomeworkGradeSimulation()">اعتماد ونشر الدرجة والتصحيح</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINCIPAL MANUAL TIMETABLE PERIOD OVERRIDE CELL EDITOR -->
+    <div class="modal-backdrop hidden" id="principal-timetable-editor-modal">
+        <div class="modal-card" style="max-width: 440px;">
+            <div class="modal-header border-bottom justify-between">
+                <div>
+                    <h2 class="modal-title">تعديل وتجاوز حصة دراسية يدوياً</h2>
+                    <p class="text-slate font-bold" id="override-cell-title" style="font-size:0.7rem;">تعديل الحصة - السبت / الحصة الأولى</p>
+                </div>
+                <button class="modal-close" id="timetable-editor-modal-close" onclick="closeTimetableEditorModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="form-group">
+                    <label for="editor-subject-select" class="font-bold">المادة الدراسية:</label>
+                    <select id="editor-subject-select" class="form-control margin-top-sm">
+                        <option value="الرياضيات">الرياضيات (Math)</option>
+                        <option value="العلوم">العلوم (Science)</option>
+                        <option value="اللغة العربية">اللغة العربية (Arabic)</option>
+                        <option value="التربية الإسلامية">التربية الإسلامية (Islamic)</option>
+                        <option value="اللغة الإنكليزية">اللغة الإنكليزية (English)</option>
+                        <option value="الاجتماعيات">الاجتماعيات (Social)</option>
+                        <option value="الرياضة">الرياضة (Sports)</option>
+                        <option value="الفنية">التربية الفنية (Arts)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editor-teacher-select" class="font-bold">المعلم المسؤول:</label>
+                    <select id="editor-teacher-select" class="form-control margin-top-sm">
+                        <option value="أ. أحمد سلمان">أ. أحمد سلمان (الرياضيات والعلوم)</option>
+                        <option value="أ. زينب الكناني">أ. زينب الكناني (اللغة العربية وقواعدها)</option>
+                        <option value="أ. عمر الفاروق">أ. عمر الفاروق (التربية الإسلامية والقرآن)</option>
+                        <option value="أ. مريم الياسري">أ. مريم الياسري (اللغة الإنكليزية)</option>
+                        <option value="أ. خالد العبيدي">أ. خالد العبيدي (الاجتماعيات والتاريخ)</option>
+                        <option value="أ. علي شاكر">أ. علي شاكر (التربية الرياضية)</option>
+                        <option value="أ. كرار الرافدي">أ. كرار الرافدي (التربية الفنية)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-navy" onclick="submitTimetableCellOverride()">حفظ الحصة وتحديث الجداول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINCIPAL SMART TIMETABLE SUBSTITUTION SELECTOR MODAL -->
+    <div class="modal-backdrop hidden" id="principal-substitution-modal">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header border-bottom bg-slate-50 justify-between">
+                <div>
+                    <h2 class="modal-title text-navy" style="font-size:1.1rem;">👨‍🏫 اختيار وتكليف معلم بديل للحصة الدراسية</h2>
+                    <p class="text-slate font-bold" style="font-size:0.7rem; margin-top:2px;">جدولة حصص التعويض وسد الفراغ الدراسي لمنع تعطل الطلاب</p>
+                </div>
+                <button class="modal-close" onclick="document.getElementById('principal-substitution-modal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px; text-align:right;">
+                <div class="bg-navy-light" style="padding:12px; border-radius:6px; border:1px solid var(--slate-200);">
+                    <p style="font-size:0.8rem; line-height:1.5; color:var(--primary);">
+                        المعلم المجاز: <strong id="substitution-target-teacher">أحمد سلمان</strong><br>
+                        الفصل المتأثر: <strong id="substitution-target-class">الصف الخامس أ</strong><br>
+                        الحصة المتأثرة: الحصة <strong id="substitution-target-period">الأولى</strong>
+                    </p>
+                </div>
+                
+                <div class="form-group margin-top-sm">
+                    <label class="font-bold" style="font-size:0.75rem;">اختر المعلم البديل المتاح في هذا التوقيت:</label>
+                    <select id="substitution-sub-teacher-select" class="form-control margin-top-sm">
+                        <!-- Computed available teachers dynamically, fallbacks to Vice Principal -->
+                    </select>
+                    <p class="text-emerald font-bold" id="substitution-bot-advice" style="font-size:0.65rem; margin-top:6px;"></p>
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-emerald" onclick="confirmTeacherSubstitution()">تأكيد تعيين البديل ونشر الإشعار</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINCIPAL ANNOUNCEMENT EDIT MODAL -->
+    <div class="modal-backdrop hidden" id="principal-edit-announcement-modal">
+        <div class="modal-card" style="max-width: 500px;">
+            <div class="modal-header border-bottom justify-between">
+                <div>
+                    <h2 class="modal-title">تعديل وتعديل الإعلان المدرسي الرسمي</h2>
+                    <p class="text-slate font-bold" style="font-size:0.7rem;">تحديث تفاصيل التعاميم وتعديل الأنشطة</p>
+                </div>
+                <button class="modal-close" onclick="document.getElementById('principal-edit-announcement-modal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="form-group">
+                    <label for="edit-ann-title" class="font-bold">عنوان الإعلان الجديد:</label>
+                    <input type="text" id="edit-ann-title" class="form-control margin-top-sm">
+                </div>
+                <div class="form-group">
+                    <label for="edit-ann-content" class="font-bold">تفاصيل الإعلان:</label>
+                    <textarea id="edit-ann-content" rows="4" class="form-control margin-top-sm"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-ann-category" class="font-bold">نوع التصنيف:</label>
+                    <select id="edit-ann-category" class="form-control margin-top-sm">
+                        <option value="event">فعالية / نشاط</option>
+                        <option value="exam">امتحانات</option>
+                        <option value="urgent">عاجل وهام</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-navy" onclick="submitAnnouncementEdit()">حفظ التعديلات وتحديث لوحة الإعلانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIGITAL CERTIFICATE MODAL -->
+    <div class="modal-backdrop hidden" id="certificate-modal">
+        <div class="modal-card certificate-modal-card">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title" data-i18n="cert_preview_title">شهادة تقدير وتكريم رسمية</h2>
+                <button class="modal-close" id="certificate-modal-close">&times;</button>
+            </div>
+            <div class="modal-body certificate-body bg-slate-light flex-center">
+                <div class="official-certificate-container" id="printable-certificate">
+                    <div class="cert-border-outer">
+                        <div class="cert-border-inner">
+                            <div class="cert-header">
+                                <div class="cert-country" data-i18n="cert_country">جمهورية العراق</div>
+                                <div class="cert-ministry" data-i18n="cert_ministry">وزارة التربية والتعليم</div>
+                                <div class="cert-school" data-i18n="cert_school_name">مدرسة الرشيد الابتدائية للبنين</div>
+                                <div class="cert-school-sub" style="font-size: 0.55rem; color: var(--slate-600); margin-top:2px;">تربية الرصافة الأولى | رمز المدرسة: ١٠٤٨٢</div>
+                            </div>
+                            <div class="cert-title" data-i18n="cert_title">شهادة تفوق وتقدير</div>
+                            <div class="cert-salutation">
+                                <span data-i18n="cert_salutation_text">تتقدم إدارة المدرسة بوافر الشكر والتقدير والامتنان إلى الطالب المتفوق:</span>
+                                <h2 class="cert-student-name" id="cert-student-name">مصطفى علي حيدر</h2>
+                                <p class="cert-text" id="cert-reason">نظراً لجهوده المتميزة وسلوكه الأخلاقي المثالي وتفوقه الدراسي الباهر في الفصل الدراسي الأول، متمنين له دوام التقدم والنجاح.</p>
+                            </div>
+                            <div class="cert-footer justify-between">
+                                <div class="cert-sign">
+                                    <span data-i18n="cert_teacher_sig">معلم الصف: الأستاذ أحمد سلمان</span>
+                                </div>
+                                <div class="cert-seal">
+                                    <div class="gold-seal-logo">★</div>
+                                    <span class="seal-text" data-i18n="cert_official_seal">ختم المدرسة الرسمي</span>
+                                </div>
+                                <div class="cert-sign">
+                                    <span data-i18n="cert_principal_sig">مدير المدرسة: الأستاذ أبو بكر الهاشمي</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top text-left">
+                <button class="btn btn-navy" id="btn-print-certificate">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="margin-left-xs"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span data-i18n="btn_print">تحميل أو طباعة الشهادة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APP -->
+    <script src="app.js"></script>
+</body>
+</html>
