@@ -610,11 +610,13 @@
                                 <!-- Whiteboard Controls -->
                                 <div class="card" style="padding:16px;">
                                     <h4 class="font-bold text-navy" style="font-size:0.8rem; margin-bottom:8px;">سبورة الشرح التفاعلية الرقمية (اللوح الذكي)</h4>
-                                    <div class="canvas-tools" style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-                                        <button class="btn btn-navy btn-sm" onclick="clearTeacherWhiteboard()">مسح اللوح</button>
-                                        <button class="btn btn-navy btn-sm" onclick="setWhiteboardColor('#1E3A8A')">قلم أزرق</button>
-                                        <button class="btn btn-navy btn-sm" style="background-color:var(--danger);" onclick="setWhiteboardColor('#991B1B')">قلم أحمر</button>
-                                        <button class="btn btn-navy btn-sm" style="background-color:var(--success);" onclick="setWhiteboardColor('#065F46')">قلم أخضر</button>
+                                    <div class="canvas-tools" style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+                                        <button class="btn btn-navy btn-sm" onclick="clearTeacherWhiteboard()" style="border-radius:20px; font-weight:700;">🧹 مسح اللوح</button>
+                                        <span style="font-size:0.75rem; font-weight:700; color:var(--slate-700);">ألوان الطباشير:</span>
+                                        <button onclick="setWhiteboardColor('#FFFFFF')" style="width:28px; height:28px; border-radius:50%; background-color:#FFFFFF; border:2px solid #ccc; cursor:pointer;" title="طباشير أبيض"></button>
+                                        <button onclick="setWhiteboardColor('#FDE047')" style="width:28px; height:28px; border-radius:50%; background-color:#FDE047; border:1px solid #ddd; cursor:pointer;" title="طباشير أصفر"></button>
+                                        <button onclick="setWhiteboardColor('#F472B6')" style="width:28px; height:28px; border-radius:50%; background-color:#F472B6; border:1px solid #ddd; cursor:pointer;" title="طباشير وردي"></button>
+                                        <button onclick="setWhiteboardColor('#22D3EE')" style="width:28px; height:28px; border-radius:50%; background-color:#22D3EE; border:1px solid #ddd; cursor:pointer;" title="طباشير أزرق"></button>
                                     </div>
                                     <canvas id="teacher-whiteboard-canvas" width="480" height="280" style="border:1px solid var(--slate-300); border-radius:4px; width:100%; height:280px; background-color:#1E293B; cursor:crosshair;"></canvas>
                                 </div>
@@ -1348,13 +1350,18 @@
 
     <!-- GIANT PROFESSIONAL E-BOOK READER MODAL -->
     <div class="modal-backdrop hidden" id="book-reader-modal">
-        <div class="modal-card book-reader-card">
-            <div class="modal-header border-bottom bg-slate-50 justify-between">
+        <div class="modal-card book-reader-card" id="book-reader-card">
+            <div class="modal-header border-bottom bg-slate-50 justify-between" id="book-reader-header" style="cursor: move;">
                 <div>
                     <h2 class="modal-title" id="reader-book-title">تصفح الكتاب الدراسي الرقمي</h2>
                     <p class="text-slate font-bold" style="font-size:0.7rem; margin-top:2px;">الجمهورية العراقية | المناهج الرسمية الموحدة</p>
                 </div>
-                <div class="reader-header-actions" style="display:flex; align-items:center; gap:24px;">
+                <div class="reader-header-actions" style="display:flex; align-items:center; gap:16px;">
+                    <!-- Premium Window Controls -->
+                    <div class="reader-window-controls" style="display:flex; gap:6px; margin-left:12px;">
+                        <button class="reader-win-btn btn-float" id="btn-reader-float-toggle" title="نافذة عائمة / docked" onclick="toggleReaderFloat(event)">🗖</button>
+                        <button class="reader-win-btn btn-minimize" id="btn-reader-minimize" title="تصغير" onclick="minimizeReader(event)">🗕</button>
+                    </div>
                     <!-- Theme switches -->
                     <div class="theme-toggles" style="display:flex; gap:8px;">
                         <button class="btn btn-sm btn-navy" onclick="setReaderTheme('light')" style="background-color:#fff; color:#333; border:1px solid #ddd;">نهاري</button>
@@ -1363,13 +1370,53 @@
                     </div>
                     <span class="reader-progress-indicator"><span data-i18n="page_label">الصفحة:</span> <span id="reader-current-page">1</span> / <span id="reader-total-pages">148</span></span>
                     <!-- CORRECTION OF CLOSE BUTTON BINDING ID BUG! -->
-                    <button class="modal-close" id="book-reader-modal-close" style="font-size: 2.2rem;">&times;</button>
+                    <button class="modal-close" id="book-reader-modal-close" style="font-size: 2.2rem; line-height: 1;">&times;</button>
                 </div>
             </div>
             
-            <div class="reader-workspace-layout" style="display:grid; grid-template-columns: 240px 1fr 240px; height:calc(92vh - 120px);">
+            <!-- Premium Sub-Toolbar for Font Sizes, Narration, and Fullscreen -->
+            <div class="reader-toolbar border-bottom bg-slate-50 justify-between" style="display:flex; align-items:center; padding:8px 24px; gap:16px; border-bottom:1px solid var(--slate-200);">
+                <div class="reader-toolbar-left" style="display:flex; gap:10px; align-items:center;">
+                    <button class="btn btn-navy btn-sm" id="btn-reader-speak" onclick="toggleBookSpeech()" style="background-color:var(--success); color:white; font-weight:700; border-radius:30px; display:flex; align-items:center; gap:6px;">
+                        <span>🔊</span><span>استمع للقصة</span>
+                    </button>
+                    <button class="btn btn-navy btn-sm" id="btn-reader-fullscreen-toggle" onclick="toggleReaderFullscreen()" style="background-color:var(--primary); color:white; border-radius:30px; display:flex; align-items:center; gap:6px;">
+                        <span>🖥️</span><span>ملء الشاشة</span>
+                    </button>
+                </div>
+                
+                <div class="reader-toolbar-middle" style="display:flex; gap:10px; align-items:center;">
+                    <button class="btn btn-sm font-bold" id="btn-toggle-outline" onclick="toggleReaderSidebar('outline')" style="background-color:var(--slate-200); border-radius:20px; border:none; cursor:pointer; padding:6px 14px; font-size:0.75rem; display:flex; align-items:center; gap:6px;">
+                        <span>📑</span><span>عرض الفهرس</span>
+                    </button>
+                    <button class="btn btn-sm font-bold" id="btn-toggle-notes" onclick="toggleReaderSidebar('notes')" style="background-color:var(--slate-200); border-radius:20px; border:none; cursor:pointer; padding:6px 14px; font-size:0.75rem; display:flex; align-items:center; gap:6px;">
+                        <span>📝</span><span>عرض الملاحظات</span>
+                    </button>
+                </div>
+
+                <div class="reader-toolbar-right" style="display:flex; gap:12px; align-items:center;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--slate-800);">حجم الخط:</span>
+                    <button class="btn btn-sm font-bold" onclick="changeReaderFontSize(2)" style="background-color:var(--slate-200); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; border:none; cursor:pointer;">A+</button>
+                    <button class="btn btn-sm font-bold" onclick="changeReaderFontSize(-2)" style="background-color:var(--slate-200); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; border:none; cursor:pointer;">A-</button>
+                </div>
+            </div>
+            
+            <!-- Mobile Responsive Tab Navigation -->
+            <div class="reader-mobile-tabs border-bottom" id="reader-mobile-tabs" style="display:none;">
+                <button class="mobile-tab-btn active" id="mobile-tab-content" onclick="switchReaderMobileTab('content')">
+                    <span class="tab-icon">📖</span><span class="tab-label">الكتاب</span>
+                </button>
+                <button class="mobile-tab-btn" id="mobile-tab-chapters" onclick="switchReaderMobileTab('chapters')">
+                    <span class="tab-icon">📑</span><span class="tab-label">الفهرس</span>
+                </button>
+                <button class="mobile-tab-btn" id="mobile-tab-notes" onclick="switchReaderMobileTab('notes')">
+                    <span class="tab-icon">📝</span><span class="tab-label">ملاحظاتي</span>
+                </button>
+            </div>
+
+            <div class="reader-workspace-layout" id="reader-workspace-layout">
                 <!-- Left Sidebar: Outline Chapters -->
-                <div class="reader-outline-sidebar bg-slate-50 border-left" style="border-left:1px solid var(--slate-200); padding:16px; overflow-y:auto; font-size:0.75rem; text-align:right;">
+                <div class="reader-outline-sidebar bg-slate-50 border-left" id="reader-outline-sidebar" style="border-left:1px solid var(--slate-200); padding:16px; overflow-y:auto; font-size:0.75rem; text-align:right;">
                     <h4 class="font-bold text-primary" style="margin-bottom:12px; border-bottom:1px solid var(--slate-200); padding-bottom:6px;">فهرس فصول الكتاب</h4>
                     <div class="chapter-item active" style="padding:6px 0; cursor:pointer; color:var(--primary); font-weight:bold;">الفصل الأول: قواعد الأساسيات الكبرى</div>
                     <div class="chapter-item" style="padding:6px 0; cursor:pointer;">الفصل الثاني: العمليات الحسابية والكسور</div>
@@ -1378,22 +1425,38 @@
                 </div>
 
                 <!-- Middle Panel: Page content / PDF iframe -->
-                <div class="modal-body reader-body bg-slate-light" style="height:100%;">
+                <div class="modal-body reader-body bg-slate-light" id="reader-body-panel" style="height:100%;">
                     <div class="book-page-viewer" id="book-page-viewer" style="height:100%; border-radius:0; box-shadow:none;">
                         <!-- Illustrated pages or PDF object frame (takes 100% space) -->
                     </div>
                 </div>
 
                 <!-- Right Sidebar: Study Notes -->
-                <div class="reader-notes-sidebar bg-slate-50 border-right" style="border-right:1px solid var(--slate-200); padding:16px; display:flex; flex-direction:column; gap:10px; font-size:0.75rem; text-align:right;">
-                    <h4 class="font-bold text-primary" style="border-bottom:1px solid var(--slate-200); padding-bottom:6px;">مفكرتي وملاحظاتي الدراسية</h4>
+                <div class="reader-notes-sidebar bg-slate-50 border-right" id="reader-notes-sidebar" style="border-right:1px solid var(--slate-200); padding:16px; display:flex; flex-direction:column; gap:10px; font-size:0.75rem; text-align:right;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--slate-200); padding-bottom:6px;">
+                        <h4 class="font-bold text-primary" style="margin:0; font-size:0.8rem;">ملاحظاتي الدراسية</h4>
+                        <button class="btn-clear-notes" onclick="clearAllBookNotes()" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.65rem; font-weight:700; display:flex; align-items:center; gap:2px;" title="مسح جميع ملاحظات الكتاب">
+                            <span>🧹</span><span>مسح الكل</span>
+                        </button>
+                    </div>
                     
+                    <!-- Tab Selector for Notes Mode (Current Page vs All Book Notes) -->
+                    <div class="notes-tab-selector" style="display:flex; background-color:var(--slate-200); padding:3px; border-radius:8px; margin-bottom:4px; gap:4px; box-sizing:border-box;">
+                        <button class="btn btn-sm" id="btn-notes-current" onclick="setReaderNotesTab('current')" style="flex:1; border:none; padding:4px 8px; border-radius:6px; font-size:0.65rem; font-weight:700; cursor:pointer; background-color:var(--white); color:var(--primary); transition:all 0.2s;">ملاحظات الصفحة</button>
+                        <button class="btn btn-sm" id="btn-notes-all" onclick="setReaderNotesTab('all')" style="flex:1; border:none; padding:4px 8px; border-radius:6px; font-size:0.65rem; font-weight:700; cursor:pointer; background-color:transparent; color:var(--slate-600); transition:all 0.2s;">كل الملاحظات</button>
+                    </div>
+
+                    <!-- Search Notes Box -->
+                    <div class="reader-note-search" style="margin-bottom: 4px;">
+                        <input type="text" id="reader-note-search-input" class="form-control input-sm" placeholder="🔍 ابحث في ملاحظاتك..." oninput="filterStudyNotes()" style="width:100%; border-radius:8px; background-color:var(--white); font-size:0.7rem;">
+                    </div>
+
                     <div class="reader-note-adder" style="flex-direction:column; gap:6px;">
-                        <input type="text" id="reader-quick-note" class="form-control input-sm" style="width:100%;" placeholder="اكتب ملاحظة دراسية سريعة...">
+                        <textarea id="reader-quick-note" class="form-control input-sm" style="width:100%; height:50px; resize:none; font-size:0.75rem;" placeholder="اكتب ملاحظة دراسية سريعة..."></textarea>
                         <button class="btn btn-emerald btn-sm btn-full" id="btn-add-reader-note" data-i18n="btn_save_note">حفظ الملاحظة</button>
                     </div>
 
-                    <div class="notes-history-list" id="reader-notes-history" style="flex-grow:1; overflow-y:auto; margin-top:10px; border-top:1px dashed var(--slate-300); padding-top:10px;">
+                    <div class="notes-history-list" id="reader-notes-history" style="flex-grow:1; overflow-y:auto; margin-top:6px; border-top:1px dashed var(--slate-300); padding-top:6px;">
                         <div style="font-style:italic; color:var(--slate-600); text-align:center;">لا توجد ملاحظات مسجلة حالياً لهذه الصفحة.</div>
                     </div>
                 </div>
@@ -1404,6 +1467,8 @@
                 <div style="font-size:0.75rem; color:var(--slate-600);">تصفح آمن ميسر بفضل نظام إدارة المناهج العراقية الموحدة</div>
                 <button class="btn btn-navy btn-sm" id="btn-next-page" data-i18n="btn_next_page">الصفحة التالية</button>
             </div>
+            <!-- Dynamic resizing handle (only active in floating mode) -->
+            <div class="reader-resizer" id="reader-resizer"></div>
         </div>
     </div>
 
@@ -1424,6 +1489,41 @@
             
             <div class="modal-footer border-top text-left" id="quiz-modal-footer">
                 <button class="btn btn-emerald" id="btn-submit-quiz" data-i18n="btn_submit_quiz">إرسال الإجابات وإنهاء الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC GAMIFIED VICTORY SCREEN OVERLAY -->
+    <div class="modal-backdrop hidden" id="quiz-victory-overlay" style="z-index: 1100; background-color: rgba(15, 23, 42, 0.9);">
+        <canvas id="confetti-canvas" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1110;"></canvas>
+        
+        <div class="modal-card victory-card" style="max-width: 500px; text-align:center; overflow:hidden; z-index:1120; border:4px solid var(--warning); box-shadow: 0 0 30px rgba(245, 158, 11, 0.5); animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            <div class="modal-body" style="padding: 40px 30px;">
+                <div class="victory-medal-wrapper" style="position:relative; width:120px; height:120px; margin:0 auto 20px auto;">
+                    <div class="victory-medal-glow" style="position:absolute; top:0; left:0; width:100%; height:100%; background:radial-gradient(circle, rgba(245,158,11,0.4) 0%, rgba(0,0,0,0) 70%); animation: pulse 2s infinite alternate;"></div>
+                    <div class="victory-medal" style="position:relative; font-size:4rem; line-height:120px; z-index:2; filter: drop-shadow(0 8px 16px rgba(245,158,11,0.4));">🏅</div>
+                </div>
+                
+                <h1 class="victory-title" style="font-size:2.2rem; font-weight:900; color:var(--warning); margin-bottom:8px; text-shadow:0 2px 4px rgba(0,0,0,0.1);">تهانينا! فوز باهر 🎉</h1>
+                <p class="victory-subtitle" style="font-size:0.95rem; font-weight:700; color:var(--slate-700); margin-bottom:24px;">لقد أكملت الاختبار الإلكتروني بنجاح وحصلت على وسام التميز!</p>
+                
+                <!-- Gilded Stars rating -->
+                <div class="victory-stars" id="victory-stars-container" style="display:flex; justify-content:center; gap:16px; margin-bottom:30px; font-size:3rem; min-height:60px;">
+                    <span class="victory-star" style="opacity:0; transform:scale(0.5); transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display:inline-block;">⭐</span>
+                    <span class="victory-star" style="opacity:0; transform:scale(0.5); transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display:inline-block;">⭐</span>
+                    <span class="victory-star" style="opacity:0; transform:scale(0.5); transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display:inline-block;">⭐</span>
+                </div>
+                
+                <div class="victory-score-box bg-slate-50" style="padding:12px 24px; border-radius:12px; border:2px dashed var(--slate-200); display:inline-block; margin-bottom:30px;">
+                    <span style="font-size:0.8rem; font-weight:700; color:var(--slate-600); display:block; margin-bottom:4px;">الدرجة النهائية المرصودة:</span>
+                    <strong style="font-size:2rem; font-weight:900; color:var(--success);" id="victory-score-display">10 / 10</strong>
+                </div>
+                
+                <div class="victory-actions" style="display:flex; flex-direction:column; gap:12px;">
+                    <button class="btn btn-emerald btn-lg font-bold" id="btn-victory-view-report" style="width:100%; font-size:1rem; padding:12px 24px; border-radius:30px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 12px rgba(16,185,129,0.35);">
+                        <span>📝</span><span>مراجعة الإجابات والتقرير التفصيلي</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1471,15 +1571,30 @@
                 <div class="student-live-grid" style="display:grid; grid-template-columns: 1.8fr 1.2fr; height:100%;">
                     
                     <!-- Left: Teacher Whiteboard receiver -->
-                    <div class="live-whiteboard-receiver bg-slate-800" style="background-color:#1E293B; display:flex; flex-direction:column; height:100%; position:relative;">
-                        <div class="whiteboard-header justify-between" style="padding:10px 16px; background-color:rgba(0,0,0,0.3); border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <div class="live-whiteboard-receiver" style="background-color:#0D5C34; display:flex; flex-direction:column; height:100%; position:relative; overflow:hidden;">
+                        <!-- Rising Emojis Container -->
+                        <div id="classroom-emoji-riser-track" style="position:absolute; top:0; bottom:0; left:0; right:0; pointer-events:none; z-index:90; overflow:hidden;"></div>
+                        
+                        <div class="whiteboard-header justify-between" style="padding:10px 16px; background-color:rgba(0,0,0,0.35); border-bottom:1px solid rgba(255,255,255,0.1); z-index:95;">
                             <span style="font-size:0.75rem; color:var(--success-light); font-weight:700;">📡 شاشة البث واللوح التفاعلي للمعلم (مباشر)</span>
                         </div>
-                        <div class="whiteboard-canvas-receiver-container" style="flex-grow:1; display:flex; justify-content:center; align-items:center; padding:16px;">
-                            <canvas id="student-whiteboard-canvas-mirror" width="480" height="280" style="border:1px dashed var(--slate-600); border-radius:4px; max-width:100%; max-height:100%; width:100%; height:280px; background-color:#1F2937;"></canvas>
+                        <div class="whiteboard-canvas-receiver-container" style="flex-grow:1; display:flex; justify-content:center; align-items:center; padding:16px; z-index:95;">
+                            <canvas id="student-whiteboard-canvas-mirror" width="480" height="280" style="max-width:100%; max-height:100%; width:100%; height:280px;"></canvas>
                         </div>
+                        
+                        <!-- Classroom kids interactions panel (Floating Emojis & Hand Raise) -->
+                        <div class="classroom-interactions-hud" style="position:absolute; bottom:12px; right:12px; display:flex; gap:8px; z-index:100; background-color:rgba(0,0,0,0.65); padding:6px 12px; border-radius:30px; backdrop-filter:blur(5px); border:1px solid rgba(255,255,255,0.15);">
+                            <button onclick="triggerStudentLiveReaction('❤️')" style="background:none; border:none; font-size:1.25rem; cursor:pointer; padding:2px; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">❤️</button>
+                            <button onclick="triggerStudentLiveReaction('👍')" style="background:none; border:none; font-size:1.25rem; cursor:pointer; padding:2px; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">👍</button>
+                            <button onclick="triggerStudentLiveReaction('👏')" style="background:none; border:none; font-size:1.25rem; cursor:pointer; padding:2px; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">👏</button>
+                            <button onclick="triggerStudentLiveReaction('🎉')" style="background:none; border:none; font-size:1.25rem; cursor:pointer; padding:2px; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">🎉</button>
+                            <button onclick="triggerStudentLiveReaction('😮')" style="background:none; border:none; font-size:1.25rem; cursor:pointer; padding:2px; transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform='scale(1)'">😮</button>
+                            <span style="width:1px; background-color:rgba(255,255,255,0.3); margin: 0 4px;"></span>
+                            <button id="btn-classroom-handraise" onclick="triggerStudentHandRaise()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; padding:2px; display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; transition:all 0.2s; background-color:rgba(255,255,255,0.1);" title="اسأل المعلم / ارفع يدك" onmouseover="this.style.transform='scale(1.2)'">✋</button>
+                        </div>
+
                         <!-- Live Poll Alert popup -->
-                        <div class="student-live-poll-alert hidden" id="student-classroom-poll-overlay" style="position:absolute; bottom:12px; left:12px; right:12px; background-color:var(--warning-light); border:1px solid var(--warning); border-radius:8px; padding:12px; box-shadow:var(--shadow-lg);">
+                        <div class="student-live-poll-alert hidden" id="student-classroom-poll-overlay" style="position:absolute; bottom:12px; left:12px; right:12px; background-color:var(--warning-light); border:1px solid var(--warning); border-radius:8px; padding:12px; box-shadow:var(--shadow-lg); z-index:100;">
                             <div class="justify-between" style="border-bottom:1px dashed var(--warning); padding-bottom:6px; margin-bottom:6px;">
                                 <span style="font-size:0.75rem; font-weight:800; color:var(--warning);">✏️ استطلاع رأي وسؤال سريع للمطابقة:</span>
                             </div>
@@ -1718,6 +1833,14 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- FLOATING MINIMIZED WIDGET FOR E-BOOK READER -->
+    <div id="reader-minimized-widget" class="reader-minimized-widget hidden" onclick="restoreReader()">
+        <span class="widget-pulse"></span>
+        <span class="widget-icon">📖</span>
+        <span id="widget-book-title" class="widget-title">كتاب الرياضيات</span>
+        <span id="widget-page-badge" class="widget-page-badge">ص 1</span>
     </div>
 
     <!-- JAVASCRIPT APP -->

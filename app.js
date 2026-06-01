@@ -17,6 +17,15 @@ let currentRole = 'student';
 let isOnlineEmergencyMode = false;
 let isTimetableManualMode = false;
 
+// Upgraded E-Book Reader State Engine Variables
+let readerState = 'docked'; // 'docked', 'floating', 'minimized'
+let previousReaderState = 'docked';
+let activeReaderTab = 'content'; // 'content', 'chapters', 'notes'
+let isDraggingReader = false;
+let readerDragStart = { x: 0, y: 0 };
+let readerCardOffset = { x: 80, y: 80 };
+let readerCardSize = { width: 720, height: 560 };
+
 // 1. DICTIONARY & LOCALIZATION ENGINE (Arabic & English Only)
 const translations = {
     ar: {
@@ -1565,6 +1574,11 @@ function openBookReader(bookId, type) {
     
     if (!book) return;
 
+    // If currently minimized, restore window
+    if (readerState === 'minimized') {
+        restoreReader();
+    }
+
     const readerTitle = document.getElementById('reader-book-title');
     readerTitle.textContent = currentLang === 'ar' ? book.title_ar : book.title_en;
 
@@ -1581,11 +1595,12 @@ function openBookReader(bookId, type) {
     if (book.isPdf) {
         // NATIVE PDF EMBEDDING MODULE pointing directly to `./books/` textbook!
         viewer.style.padding = '0';
-        viewer.style.height = '420px';
+        viewer.style.height = '100%';
+        viewer.style.display = 'block'; // Ensure block display to allow object/iframe to expand 100% height without flex restrictions
         
         viewer.innerHTML = `
-            <object data="${book.pdfPath}" type="application/pdf" width="100%" height="100%" style="min-height: 420px; border: none;">
-                <iframe src="${book.pdfPath}" width="100%" height="100%" style="min-height: 420px; border: none;">
+            <object data="${book.pdfPath}" type="application/pdf" width="100%" height="100%" style="width: 100%; height: 100%; border: none; display: block;">
+                <iframe src="${book.pdfPath}" width="100%" height="100%" style="width: 100%; height: 100%; border: none; display: block;">
                     <div style="padding: 24px; text-align: center;">
                         <h4 class="text-danger">تنبيه: ملف PDF المنهجي غير متوفر في مسار c:\\Users\\Mir\\Desktop\\MADRASA\\books\\</h4>
                         <p class="text-slate">يرجى التأكد من مطابقة اسم ملف الـ PDF تماماً مع مسارات التطبيق.</p>
@@ -1597,10 +1612,48 @@ function openBookReader(bookId, type) {
         // Standard Illustrated Reader
         viewer.style.padding = '36px';
         viewer.style.height = 'auto';
+        viewer.style.display = 'flex'; // Restore default flex container
         renderBookPageContent(bookId, book.curr_page, type);
     }
 
+    // Reset notes search query
+    const searchInput = document.getElementById('reader-note-search-input');
+    if (searchInput) searchInput.value = '';
+
     renderBookNotes(bookId, book.curr_page);
+    
+    // Set collapsed state by default on launch to maximize viewing area for children
+    const layout = document.getElementById('reader-workspace-layout');
+    if (layout) {
+        layout.classList.add('hide-outline', 'hide-notes');
+    }
+    
+    // Reset toggle button texts to show default collapsed state
+    const btnOutline = document.getElementById('btn-toggle-outline');
+    const btnNotes = document.getElementById('btn-toggle-notes');
+    if (btnOutline) {
+        btnOutline.innerHTML = '<span>📑</span><span>عرض الفهرس</span>';
+        btnOutline.style.backgroundColor = 'var(--slate-200)';
+        btnOutline.style.color = '';
+    }
+    if (btnNotes) {
+        btnNotes.innerHTML = '<span>📝</span><span>عرض الملاحظات</span>';
+        btnNotes.style.backgroundColor = 'var(--slate-200)';
+        btnNotes.style.color = '';
+    }
+
+    // Manage layout column visibilities according to viewport widths on load
+    if (window.innerWidth <= 768) {
+        switchReaderMobileTab('content');
+    } else {
+        const outline = document.getElementById('reader-outline-sidebar');
+        const body = document.getElementById('reader-body-panel');
+        const notes = document.getElementById('reader-notes-sidebar');
+        if (outline) outline.style.display = '';
+        if (body) body.style.display = '';
+        if (notes) notes.style.display = '';
+    }
+
     readerModal.classList.remove('hidden');
 }
 
@@ -1758,7 +1811,7 @@ function submitQuizAnswers() {
     }
 
     quizModal.classList.add('hidden');
-    showQuizExplanationScorecard(quizId);
+    triggerQuizVictoryCelebration(quizId, finalScore);
 }
 
 // Gorgeous detailed scorecard showing correct/incorrect choices and detailed educational explanations!
@@ -2021,11 +2074,11 @@ function initWhiteboardEngine() {
     if (!mirrorWhiteboardCanvas) return;
     mirrorWhiteboardCtx = mirrorWhiteboardCanvas.getContext('2d');
 
-    // Fill background dark blackboard style
-    teacherWhiteboardCtx.fillStyle = '#1E293B';
+    // Fill background premium slate-green chalkboard style
+    teacherWhiteboardCtx.fillStyle = '#0F3D2A';
     teacherWhiteboardCtx.fillRect(0, 0, teacherWhiteboardCanvas.width, teacherWhiteboardCanvas.height);
     
-    mirrorWhiteboardCtx.fillStyle = '#1F2937';
+    mirrorWhiteboardCtx.fillStyle = '#0F3D2A';
     mirrorWhiteboardCtx.fillRect(0, 0, mirrorWhiteboardCanvas.width, mirrorWhiteboardCanvas.height);
 
     // Bind Teacher blackboard paint strokes listeners
@@ -2069,19 +2122,20 @@ function stopWhiteboardDraw() {
 
 function getXPos(e) {
     const rect = e.target.getBoundingClientRect();
-    return e.clientX - rect.left;
+    // Proportional relative coordinate mapping to prevent drawing offsets!
+    return ((e.clientX - rect.left) / rect.width) * e.target.width;
 }
 
 function getYPos(e) {
     const rect = e.target.getBoundingClientRect();
-    return e.clientY - rect.top;
+    return ((e.clientY - rect.top) / rect.height) * e.target.height;
 }
 
 function clearTeacherWhiteboard() {
-    teacherWhiteboardCtx.fillStyle = '#1E293B';
+    teacherWhiteboardCtx.fillStyle = '#0F3D2A';
     teacherWhiteboardCtx.fillRect(0, 0, teacherWhiteboardCanvas.width, teacherWhiteboardCanvas.height);
     
-    mirrorWhiteboardCtx.fillStyle = '#1F2937';
+    mirrorWhiteboardCtx.fillStyle = '#0F3D2A';
     mirrorWhiteboardCtx.fillRect(0, 0, mirrorWhiteboardCanvas.width, mirrorWhiteboardCanvas.height);
     
     showToast("تم مسح لوح الكتابة الذكي.");
@@ -2506,35 +2560,233 @@ function setReaderTheme(theme) {
         `Theme changed to: ${theme}`);
 }
 
-db.studyNotes = {};
+// Load persistent study notes from localStorage if available
+try {
+    const savedNotes = localStorage.getItem('madrasa_study_notes');
+    db.studyNotes = savedNotes ? JSON.parse(savedNotes) : {};
+} catch(e) {
+    db.studyNotes = {};
+}
 
-function renderBookNotes(bookId, pageNum) {
+let activeNotesTab = 'current';
+
+function setReaderNotesTab(tab) {
+    activeNotesTab = tab;
+    const btnCurrent = document.getElementById('btn-notes-current');
+    const btnAll = document.getElementById('btn-notes-all');
+    
+    if (btnCurrent && btnAll) {
+        if (tab === 'current') {
+            btnCurrent.style.backgroundColor = 'var(--white)';
+            btnCurrent.style.color = 'var(--primary)';
+            btnAll.style.backgroundColor = 'transparent';
+            btnAll.style.color = 'var(--slate-600)';
+        } else {
+            btnAll.style.backgroundColor = 'var(--white)';
+            btnAll.style.color = 'var(--primary)';
+            btnCurrent.style.backgroundColor = 'transparent';
+            btnCurrent.style.color = 'var(--slate-600)';
+        }
+    }
+    
+    const readerModal = document.getElementById('book-reader-modal');
+    if (readerModal) {
+        const bookId = readerModal.getAttribute('data-active-book');
+        const currPage = parseInt(readerModal.getAttribute('data-current-page'));
+        renderBookNotes(bookId, currPage);
+    }
+}
+
+function renderBookNotes(bookId, pageNum, searchQuery = '') {
     const container = document.getElementById('reader-notes-history');
     if (!container) return;
     container.innerHTML = '';
+    
+    const query = searchQuery.trim().toLowerCase();
 
+    if (activeNotesTab === 'current') {
+        const key = `${bookId}_${pageNum}`;
+        let notesList = db.studyNotes[key] || [];
+        
+        if (query) {
+            notesList = notesList.filter(n => n.text.toLowerCase().includes(query));
+        }
+
+        if (notesList.length === 0) {
+            container.innerHTML = `<div style="font-style:italic; color:var(--slate-600); text-align:center; padding:10px 0; font-size:0.75rem;">${query ? 'لا توجد ملاحظات تطابق بحثك.' : 'لا توجد ملاحظات مسجلة حالياً لهذه الصفحة.'}</div>`;
+            return;
+        }
+
+        notesList.forEach((note, index) => {
+            container.innerHTML += `
+                <div class="reader-study-note-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px; background:var(--white); border-radius:8px; border-right:4px solid var(--success); box-shadow:var(--shadow-sm); margin-bottom:6px;">
+                    <div style="flex-grow:1; text-align:right;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:8px;">
+                            <span class="badge badge-success" style="font-size:0.6rem; font-weight:700; background-color:var(--success-light); color:var(--success); padding:2px 6px; border-radius:4px;">ص ${note.page}</span>
+                            <span style="font-size:0.6rem; color:var(--slate-600); font-weight:600;">⏳ ${note.time}</span>
+                        </div>
+                        <p style="margin:0; font-weight:600; line-height:1.4; color:var(--slate-800); font-size:0.75rem;">${note.text}</p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+                        <button onclick="editReaderStudyNote('${bookId}', ${note.page}, ${index})" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:0.85rem; padding:2px;" title="تعديل الملاحظة">✏️</button>
+                        <button onclick="deleteReaderStudyNote('${bookId}', ${note.page}, ${index})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.85rem; padding:2px;" title="حذف الملاحظة">🗑️</button>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        let allCompiledNotes = [];
+        
+        for (let key in db.studyNotes) {
+            if (key.startsWith(`${bookId}_`)) {
+                const parts = key.split('_');
+                const page = parseInt(parts[parts.length - 1]);
+                
+                db.studyNotes[key].forEach((note, index) => {
+                    allCompiledNotes.push({
+                        text: note.text,
+                        page: page,
+                        time: note.time,
+                        originalIndex: index
+                    });
+                });
+            }
+        }
+        
+        allCompiledNotes.sort((a, b) => a.page - b.page);
+        
+        if (query) {
+            allCompiledNotes = allCompiledNotes.filter(n => n.text.toLowerCase().includes(query));
+        }
+
+        if (allCompiledNotes.length === 0) {
+            container.innerHTML = `<div style="font-style:italic; color:var(--slate-600); text-align:center; padding:10px 0; font-size:0.75rem;">${query ? 'لا توجد ملاحظات تطابق بحثك.' : 'لا توجد ملاحظات مسجلة لهذا الكتاب بالكامل حتى الآن.'}</div>`;
+            return;
+        }
+
+        allCompiledNotes.forEach((note) => {
+            container.innerHTML += `
+                <div class="reader-study-note-item" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px; background:var(--white); border-radius:8px; border-right:4px solid var(--primary); box-shadow:var(--shadow-sm); margin-bottom:6px;">
+                    <div style="flex-grow:1; cursor:pointer; text-align:right;" onclick="jumpToReaderPage(${note.page})" title="اضغط للانتقال إلى الصفحة">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:8px;">
+                            <span class="badge badge-navy" style="font-size:0.6rem; font-weight:700; background-color:var(--primary-light); color:var(--primary); padding:2px 6px; border-radius:4px;">ص ${note.page}</span>
+                            <span style="font-size:0.6rem; color:var(--slate-600); font-weight:600;">⏳ ${note.time}</span>
+                        </div>
+                        <p style="margin:0; font-weight:600; line-height:1.4; color:var(--primary); font-size:0.75rem;">${note.text}</p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
+                        <button onclick="editReaderStudyNote('${bookId}', ${note.page}, ${note.originalIndex})" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:0.85rem; padding:2px;" title="تعديل الملاحظة">✏️</button>
+                        <button onclick="deleteReaderStudyNote('${bookId}', ${note.page}, ${note.originalIndex})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.85rem; padding:2px;" title="حذف الملاحظة">🗑️</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+}
+
+function filterStudyNotes() {
+    const searchInput = document.getElementById('reader-note-search-input');
+    const query = searchInput ? searchInput.value : '';
+    
+    const readerModal = document.getElementById('book-reader-modal');
+    if (!readerModal) return;
+    const bookId = readerModal.getAttribute('data-active-book');
+    const currPage = parseInt(readerModal.getAttribute('data-current-page'));
+    
+    renderBookNotes(bookId, currPage, query);
+}
+
+function editReaderStudyNote(bookId, pageNum, index) {
     const key = `${bookId}_${pageNum}`;
-    const notesList = db.studyNotes[key] || [];
+    if (db.studyNotes[key] && db.studyNotes[key][index]) {
+        const oldText = db.studyNotes[key][index].text;
+        const newText = prompt("✏️ تعديل الملاحظة الدراسية للواحد من 200+ ملاحظات:", oldText);
+        
+        if (newText === null) return; // User cancelled
+        const cleanText = newText.trim();
+        if (!cleanText) {
+            showToast("⚠️ لا يمكن حفظ ملاحظة فارغة!");
+            return;
+        }
+        
+        db.studyNotes[key][index].text = cleanText;
+        db.studyNotes[key][index].time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + " (معدل)";
+        
+        localStorage.setItem('madrasa_study_notes', JSON.stringify(db.studyNotes));
+        renderBookNotes(bookId, pageNum);
+        showToast("تم تعديل وحفظ الملاحظة بنجاح!");
+    }
+}
 
-    if (notesList.length === 0) {
-        container.innerHTML = `<div style="font-style:italic; color:var(--slate-600); text-align:center; padding:10px 0;">${currentLang === 'ar' ? 'لا توجد ملاحظات مسجلة حالياً لهذه الصفحة.' : 'No notes registered for this page.'}</div>`;
+function clearAllBookNotes() {
+    const readerModal = document.getElementById('book-reader-modal');
+    if (!readerModal) return;
+    const bookId = readerModal.getAttribute('data-active-book');
+    const currPage = parseInt(readerModal.getAttribute('data-current-page'));
+    
+    // Check if there are notes for this book
+    let hasNotes = false;
+    for (let key in db.studyNotes) {
+        if (key.startsWith(`${bookId}_`)) {
+            hasNotes = true;
+            break;
+        }
+    }
+    
+    if (!hasNotes) {
+        showToast("⚠️ لا توجد ملاحظات لحذفها في هذا الكتاب!");
         return;
     }
+    
+    const confirmClear = confirm("⚠️ هل أنت متأكد من رغبتك في حذف كافة ملاحظات هذا الكتاب بالكامل؟ لا يمكن التراجع عن هذه العملية.");
+    if (!confirmClear) return;
+    
+    // Delete keys
+    for (let key in db.studyNotes) {
+        if (key.startsWith(`${bookId}_`)) {
+            delete db.studyNotes[key];
+        }
+    }
+    
+    localStorage.setItem('madrasa_study_notes', JSON.stringify(db.studyNotes));
+    
+    const searchInput = document.getElementById('reader-note-search-input');
+    if (searchInput) searchInput.value = '';
+    
+    renderBookNotes(bookId, currPage);
+    showToast("🧹 تم مسح كافة ملاحظات الكتاب بنجاح!");
+}
 
-    notesList.forEach(note => {
-        container.innerHTML += `
-            <div class="reader-study-note-item">
-                <p style="margin:0; font-weight:600; line-height:1.4;">${note.text}</p>
-                <span class="reader-study-note-item-meta">⏳ ص ${note.page} | ${note.time}</span>
-            </div>
-        `;
-    });
+function toggleReaderSidebar(type) {
+    const layout = document.getElementById('reader-workspace-layout');
+    if (!layout) return;
+
+    const btnOutline = document.getElementById('btn-toggle-outline');
+    const btnNotes = document.getElementById('btn-toggle-notes');
+
+    if (type === 'outline') {
+        layout.classList.toggle('hide-outline');
+        const isHidden = layout.classList.contains('hide-outline');
+        if (btnOutline) {
+            btnOutline.innerHTML = isHidden ? '<span>📑</span><span>عرض الفهرس</span>' : '<span>📑</span><span>إخفاء الفهرس</span>';
+            btnOutline.style.backgroundColor = isHidden ? 'var(--slate-200)' : 'var(--primary-light)';
+            btnOutline.style.color = isHidden ? '' : 'var(--primary)';
+        }
+    } else if (type === 'notes') {
+        layout.classList.toggle('hide-notes');
+        const isHidden = layout.classList.contains('hide-notes');
+        if (btnNotes) {
+            btnNotes.innerHTML = isHidden ? '<span>📝</span><span>عرض الملاحظات</span>' : '<span>📝</span><span>إخفاء الملاحظات</span>';
+            btnNotes.style.backgroundColor = isHidden ? 'var(--slate-200)' : 'var(--primary-light)';
+            btnNotes.style.color = isHidden ? '' : 'var(--primary)';
+        }
+    }
 }
 
 function addReaderStudyNote() {
     const readerModal = document.getElementById('book-reader-modal');
     const bookId = readerModal.getAttribute('data-active-book');
-    const currPage = readerModal.getAttribute('data-current-page');
+    const currPage = parseInt(readerModal.getAttribute('data-current-page'));
     
     const input = document.getElementById('reader-quick-note');
     const noteText = input.value.trim();
@@ -2553,10 +2805,445 @@ function addReaderStudyNote() {
         time: timeStr
     });
 
+    localStorage.setItem('madrasa_study_notes', JSON.stringify(db.studyNotes));
+
     input.value = '';
+    
+    const searchInput = document.getElementById('reader-note-search-input');
+    if (searchInput) searchInput.value = '';
+
     renderBookNotes(bookId, currPage);
-    showToast(currentLang === 'ar' ? "تم حفظ ملاحظتك الدراسية بنجاح!" : "Study note saved!");
+    showToast("تم حفظ ملاحظتك الدراسية بنجاح!");
 }
+
+function deleteReaderStudyNote(bookId, pageNum, index) {
+    const key = `${bookId}_${pageNum}`;
+    if (db.studyNotes[key] && db.studyNotes[key][index]) {
+        db.studyNotes[key].splice(index, 1);
+        if (db.studyNotes[key].length === 0) {
+            delete db.studyNotes[key];
+        }
+        localStorage.setItem('madrasa_study_notes', JSON.stringify(db.studyNotes));
+        
+        const searchInput = document.getElementById('reader-note-search-input');
+        const query = searchInput ? searchInput.value.trim() : '';
+        
+        renderBookNotes(bookId, pageNum, query);
+        showToast("تم حذف الملاحظة بنجاح!");
+    }
+}
+
+function jumpToReaderPage(pageNum) {
+    const readerModal = document.getElementById('book-reader-modal');
+    if (!readerModal) return;
+    const bookId = readerModal.getAttribute('data-active-book');
+    const totalPages = parseInt(readerModal.getAttribute('data-total-pages'));
+    
+    pageNum = Math.max(1, Math.min(totalPages, pageNum));
+    
+    readerModal.setAttribute('data-current-page', pageNum);
+    document.getElementById('reader-current-page').textContent = pageNum;
+    
+    let type = 'textbook';
+    let book = db.books.textbooks.find(b => b.id === bookId);
+    if (!book) {
+        book = db.books.reading.find(b => b.id === bookId);
+        type = 'reading';
+    }
+    
+    if (book) {
+        book.curr_page = pageNum;
+        book.progress = Math.round((pageNum / book.pages) * 100);
+        renderStudentLibrary();
+        renderStudentDashboard();
+    }
+    
+    if (book && book.isPdf) {
+        showToast(`انتقلت الصفحة إلى ص ${pageNum} (تصفح عبر الـ PDF)`);
+    } else {
+        renderBookPageContent(bookId, pageNum, type);
+    }
+    
+    renderBookNotes(bookId, pageNum);
+}
+
+// Upgraded E-Book Reader Dynamic Accessories
+let readerFontSize = 16;
+let speechUtterance = null;
+let isSpeaking = false;
+
+function changeReaderFontSize(delta) {
+    readerFontSize = Math.max(12, Math.min(32, readerFontSize + delta));
+    const viewer = document.getElementById('book-page-viewer');
+    if (viewer) {
+        viewer.style.fontSize = `${readerFontSize}px`;
+        const paras = viewer.querySelectorAll('p, h3, h4, div');
+        paras.forEach(p => {
+            if (!p.classList.contains('book-illustration')) {
+                p.style.fontSize = `${readerFontSize}px`;
+            }
+        });
+    }
+    showToast(`حجم الخط: ${readerFontSize}px`);
+}
+
+function toggleBookSpeech() {
+    const readerModal = document.getElementById('book-reader-modal');
+    if (!readerModal) return;
+    const bookId = readerModal.getAttribute('data-active-book');
+    
+    let book = db.books.textbooks.find(b => b.id === bookId);
+    if (!book) book = db.books.reading.find(b => b.id === bookId);
+    if (!book) return;
+    
+    if (book.isPdf) {
+        showToast("الكتب بصيغة PDF لا تدعم النطق التلقائي حالياً.");
+        return;
+    }
+
+    if (isSpeaking) {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        isSpeaking = false;
+        updateSpeechButton(false);
+        showToast("تم إيقاف القراءة الصوتية.");
+    } else {
+        const textToSpeak = currentLang === 'ar' 
+            ? (book.content_ar || "هذا القسم مخصص للشرح ومراجعة تمارين المنهج الدراسي العراقي الرسمي المعتمد لتعليم الطلاب.") 
+            : (book.content_en || "This textbook page contains the introductory curriculum verified by the Ministry of Education for primary classrooms.");
+        
+        const cleanText = textToSpeak.replace(/📖|\[|\]/g, "");
+        
+        speechUtterance = new SpeechSynthesisUtterance(cleanText);
+        speechUtterance.lang = currentLang === 'ar' ? 'ar-IQ' : 'en-US';
+        
+        if (currentLang === 'ar' && window.speechSynthesis) {
+            const voices = window.speechSynthesis.getVoices();
+            const arVoice = voices.find(voice => voice.lang.includes('ar'));
+            if (arVoice) speechUtterance.voice = arVoice;
+        }
+
+        speechUtterance.onend = () => {
+            isSpeaking = false;
+            updateSpeechButton(false);
+        };
+        
+        speechUtterance.onerror = () => {
+            isSpeaking = false;
+            updateSpeechButton(false);
+        };
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.speak(speechUtterance);
+            isSpeaking = true;
+            updateSpeechButton(true);
+            showToast("جاري تشغيل القراءة الصوتية... 🔊");
+        }
+    }
+}
+
+function updateSpeechButton(active) {
+    const btn = document.getElementById('btn-reader-speak');
+    if (btn) {
+        if (active) {
+            btn.innerHTML = '<span>🛑</span><span>إيقاف القراءة</span>';
+            btn.style.backgroundColor = 'var(--danger)';
+        } else {
+            btn.innerHTML = '<span>🔊</span><span>استمع للقصة</span>';
+            btn.style.backgroundColor = 'var(--success)';
+        }
+    }
+}
+
+function toggleReaderFullscreen() {
+    const modal = document.getElementById('book-reader-modal');
+    if (!modal) return;
+    
+    if (modal.classList.contains('fullscreen-active')) {
+        modal.classList.remove('fullscreen-active');
+        const fsBtn = document.getElementById('btn-reader-fullscreen-toggle');
+        if (fsBtn) fsBtn.innerHTML = '<span>🖥️</span><span>ملء الشاشة</span>';
+        showToast("تم إغلاق ملء الشاشة.");
+    } else {
+        modal.classList.add('fullscreen-active');
+        const fsBtn = document.getElementById('btn-reader-fullscreen-toggle');
+        if (fsBtn) fsBtn.innerHTML = '<span>🗗</span><span>تصغير النافذة</span>';
+        showToast("نمط ملء الشاشة نشط! قراءة ممتعة.");
+    }
+}
+
+window.changeReaderFontSize = changeReaderFontSize;
+window.toggleBookSpeech = toggleBookSpeech;
+window.toggleReaderFullscreen = toggleReaderFullscreen;
+
+// Upgraded Classroom Sound & Kids Interaction Engines
+function playSynthesizedSound(type) {
+    if (!window.AudioContext && !window.webkitAudioContext) return;
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        
+        if (type === 'chime') {
+            // Sweet double chime for hand raise
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+            
+            osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+            osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.15); // E5
+            
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+            
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(ctx.destination);
+            
+            osc1.start();
+            osc2.start();
+            osc1.stop(ctx.currentTime + 0.6);
+            osc2.stop(ctx.currentTime + 0.6);
+        } else if (type === 'victory') {
+            // Playful game triumph chord (C4, E4, G4, C5)
+            const notes = [261.63, 329.63, 392.00, 523.25];
+            notes.forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+                
+                gain.gain.setValueAtTime(0.1, ctx.currentTime + idx * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8 + idx * 0.08);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start(ctx.currentTime + idx * 0.08);
+                osc.stop(ctx.currentTime + 1.2);
+            });
+        }
+    } catch(err) {
+        console.warn("Web Audio API not supported or blocked by browser policies.");
+    }
+}
+
+function triggerStudentLiveReaction(emoji) {
+    const track = document.getElementById('classroom-emoji-riser-track');
+    if (!track) return;
+
+    const emojiEl = document.createElement('div');
+    emojiEl.textContent = emoji;
+    emojiEl.style.position = 'absolute';
+    emojiEl.style.bottom = '10px';
+    
+    // Random horizontal position
+    const randomLeft = Math.floor(Math.random() * 80) + 10; // 10% to 90%
+    emojiEl.style.left = `${randomLeft}%`;
+    emojiEl.style.fontSize = '2rem';
+    emojiEl.style.pointerEvents = 'none';
+    emojiEl.style.zIndex = '92';
+    emojiEl.style.opacity = '1';
+    
+    // Dynamic transition & animation style
+    emojiEl.style.transition = 'all 2.2s cubic-bezier(0.08, 0.82, 0.17, 1)';
+    
+    track.appendChild(emojiEl);
+    
+    // Float upwards and fade out
+    setTimeout(() => {
+        emojiEl.style.bottom = '90%';
+        emojiEl.style.transform = `translateX(${Math.floor(Math.random() * 60) - 30}px) scale(1.4)`;
+        emojiEl.style.opacity = '0';
+    }, 50);
+
+    // Remove element on complete
+    setTimeout(() => {
+        emojiEl.remove();
+    }, 2300);
+}
+
+let isHandRaised = false;
+
+function triggerStudentHandRaise() {
+    const btn = document.getElementById('btn-classroom-handraise');
+    if (!btn) return;
+
+    if (isHandRaised) {
+        isHandRaised = false;
+        btn.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+        btn.style.transform = '';
+        showToast("تراجع عن طلب المشاركة.");
+    } else {
+        isHandRaised = true;
+        btn.style.backgroundColor = 'var(--warning)';
+        btn.style.transform = 'scale(1.2) rotate(-10deg)';
+        
+        // Play cute electronic chime
+        playSynthesizedSound('chime');
+        
+        // Add alert to student live classroom chat feeds!
+        mockLiveChatMsgList.push({
+            sender: "student",
+            text: "✋ طلب مشاركة: أريد طرح سؤال أو إجابة المثال المعروض على السبورة يا أستاذي.",
+            time: "09:03"
+        });
+        
+        renderStudentClassroomLiveMessages();
+        renderTeacherLiveQuestionsList();
+        
+        // Add visual alert to teacher console!
+        showToast("تم رفع اليد! المعلم سيتلقى إشعاراً صوتياً لمشاركتك. ✋");
+    }
+}
+
+window.triggerStudentLiveReaction = triggerStudentLiveReaction;
+window.triggerStudentHandRaise = triggerStudentHandRaise;
+window.playSynthesizedSound = playSynthesizedSound;
+
+// Upgraded Gamified Victory Celebrations & Confetti Particles Engine
+let confettiInterval = null;
+let confettiParticles = [];
+
+function triggerQuizVictoryCelebration(quizId, finalScore) {
+    const overlay = document.getElementById('quiz-victory-overlay');
+    if (!overlay) return;
+
+    // Display final score
+    document.getElementById('victory-score-display').textContent = `${finalScore} / 10`;
+
+    // Reset stars opacity and scale
+    const stars = document.querySelectorAll('.victory-star');
+    stars.forEach(star => {
+        star.style.opacity = '0';
+        star.style.transform = 'scale(0.5)';
+    });
+
+    // Toggle overlay visibility
+    overlay.classList.remove('hidden');
+
+    // Play pleasant victory game-like triumph sound!
+    playSynthesizedSound('victory');
+
+    // Launch pure JS confetti particle animation on canvas!
+    launchConfettiAnimation();
+
+    // Gilded Stars pop-up sequencer (kids absolutely love this!)
+    const numStars = parseFloat(finalScore) >= 9.5 ? 3 : (parseFloat(finalScore) >= 7.5 ? 2 : 1);
+    
+    for (let i = 0; i < 3; i++) {
+        setTimeout(() => {
+            if (i < numStars) {
+                if (stars[i]) {
+                    stars[i].style.opacity = '1';
+                    stars[i].style.transform = 'scale(1.3)';
+                    // Mini sound pop
+                    playSynthesizedSound('chime');
+                    setTimeout(() => {
+                        if (stars[i]) stars[i].style.transform = 'scale(1)';
+                    }, 200);
+                }
+            } else {
+                if (stars[i]) {
+                    stars[i].style.opacity = '0.15';
+                    stars[i].style.transform = 'scale(0.8)';
+                }
+            }
+        }, 600 + i * 400); // 400ms interval for pop sequential look!
+    }
+
+    // Bind action button to close victory and show detailed analysis scorecard
+    const actionBtn = document.getElementById('btn-victory-view-report');
+    if (actionBtn) {
+        // Clone button to strip previous event listeners cleanly
+        const newBtn = actionBtn.cloneNode(true);
+        actionBtn.parentNode.replaceChild(newBtn, actionBtn);
+        
+        newBtn.addEventListener('click', () => {
+            overlay.classList.add('hidden');
+            stopConfettiAnimation();
+            showQuizExplanationScorecard(quizId);
+        });
+    }
+}
+
+function launchConfettiAnimation() {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    
+    // Set screen scale sizing
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    confettiParticles = [];
+    const colors = ['#F59E0B', '#10B981', '#3B82F6', '#EF4444', '#EC4899', '#8B5CF6'];
+    
+    // Spawn 150 colorful particles
+    for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * canvas.height,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            tilt: Math.random() * 10 - 5,
+            tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+            tiltAngle: 0
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        confettiParticles.forEach((p, idx) => {
+            p.tiltAngle += p.tiltAngleIncremental;
+            p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+            p.x += Math.sin(p.tiltAngle);
+            p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+            
+            // Draw diagonal particle
+            ctx.beginPath();
+            ctx.lineWidth = p.r;
+            ctx.strokeStyle = p.color;
+            ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+            ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+            ctx.stroke();
+            
+            // Boundary checks: respawn top
+            if (p.y > canvas.height) {
+                confettiParticles[idx] = {
+                    x: Math.random() * canvas.width,
+                    y: -20,
+                    r: p.r,
+                    d: p.d,
+                    color: p.color,
+                    tilt: p.tilt,
+                    tiltAngleIncremental: p.tiltAngleIncremental,
+                    tiltAngle: p.tiltAngle
+                };
+            }
+        });
+    }
+
+    clearInterval(confettiInterval);
+    confettiInterval = setInterval(draw, 24);
+}
+
+function stopConfettiAnimation() {
+    clearInterval(confettiInterval);
+    const canvas = document.getElementById('confetti-canvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+window.triggerQuizVictoryCelebration = triggerQuizVictoryCelebration;
+window.launchConfettiAnimation = launchConfettiAnimation;
+window.stopConfettiAnimation = stopConfettiAnimation;
 
 // 18. SYSTEM ONBOARDING GATEWAY SELECTION
 function selectGatewayRole(role) {
@@ -2831,10 +3518,65 @@ function setupEventListeners() {
     document.getElementById('btn-next-page').addEventListener('click', () => turnReaderPage('next'));
     document.getElementById('btn-add-reader-note').addEventListener('click', addReaderStudyNote);
 
+    const quickNoteInput = document.getElementById('reader-quick-note');
+    if (quickNoteInput) {
+        quickNoteInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                addReaderStudyNote();
+            }
+        });
+    }
+
     const explicitReaderClose = document.getElementById('book-reader-modal-close');
     if (explicitReaderClose) {
         explicitReaderClose.addEventListener('click', () => {
-            document.getElementById('book-reader-modal').classList.add('hidden');
+            const backdrop = document.getElementById('book-reader-modal');
+            const card = document.getElementById('book-reader-card');
+            const widget = document.getElementById('reader-minimized-widget');
+            
+            // Stop speech synthesis on close!
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            updateSpeechButton(false);
+
+            if (backdrop) {
+                backdrop.classList.add('hidden');
+                backdrop.classList.remove('floating-active');
+                backdrop.classList.remove('fullscreen-active'); // Reset fullscreen
+            }
+            if (card) card.classList.remove('floating-mode');
+            if (widget) widget.classList.add('hidden');
+            
+            // Reset state
+            readerState = 'docked';
+            previousReaderState = 'docked';
+            
+            // Restore styling overrides
+            if (card) {
+                card.style.left = '';
+                card.style.top = '';
+                card.style.right = '';
+                card.style.bottom = '';
+                card.style.margin = '';
+                card.style.width = '';
+                card.style.height = '';
+            }
+            
+            const floatBtn = document.getElementById('btn-reader-float-toggle');
+            if (floatBtn) {
+                floatBtn.textContent = '🗖';
+                floatBtn.title = 'تحويل لنافذة عائمة';
+                floatBtn.style.backgroundColor = '';
+                floatBtn.style.color = '';
+            }
+
+            const fsBtn = document.getElementById('btn-reader-fullscreen-toggle');
+            if (fsBtn) {
+                fsBtn.innerHTML = '<span>🖥️</span><span>ملء الشاشة</span>';
+            }
         });
     }
 
@@ -2852,6 +3594,10 @@ function setupEventListeners() {
             window.print();
         }, 1500);
     });
+
+    // Initialize premium draggable book reader widget
+    initReaderDragAndDrop();
+    initReaderResizer();
 }
 
 function simulateHomeworkSubmit(hwId) {
@@ -2874,6 +3620,10 @@ window.openEditAnnouncementModal = openEditAnnouncementModal;
 window.submitAnnouncementEdit = submitAnnouncementEdit;
 window.setReaderTheme = setReaderTheme;
 window.addReaderStudyNote = addReaderStudyNote;
+window.filterStudyNotes = filterStudyNotes;
+window.editReaderStudyNote = editReaderStudyNote;
+window.clearAllBookNotes = clearAllBookNotes;
+window.toggleReaderSidebar = toggleReaderSidebar;
 
 // ==========================================================================
 // 26. K-12 STUDENT DIRECTORY, PARENT SEARCH ENGINE & TRANSFERS CONTROLLER
@@ -3190,4 +3940,349 @@ window.confirmStudentTransfer = confirmStudentTransfer;
 window.toggleTransferDestinationFields = toggleTransferDestinationFields;
 window.renderPrincipalClassroomDirectory = renderPrincipalClassroomDirectory;
 window.renderPrincipalStudentTransfers = renderPrincipalStudentTransfers;
+
+// UPGRADED E-BOOK READER CONTROL MODULES
+function initReaderDragAndDrop() {
+    const header = document.getElementById('book-reader-header');
+    const card = document.getElementById('book-reader-card');
+    
+    if (!header || !card) return;
+    
+    header.addEventListener('mousedown', (e) => {
+        if (readerState !== 'floating') return;
+        if (e.target.closest('button') || e.target.closest('select')) return;
+        
+        isDraggingReader = true;
+        readerDragStart.x = e.clientX - readerCardOffset.x;
+        readerDragStart.y = e.clientY - readerCardOffset.y;
+        header.style.cursor = 'grabbing';
+        
+        e.preventDefault();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDraggingReader) return;
+        
+        let newX = e.clientX - readerDragStart.x;
+        let newY = e.clientY - readerDragStart.y;
+        
+        // Boundaries checks
+        const minX = -card.offsetWidth + 120;
+        const maxX = window.innerWidth - 120;
+        const minY = 0;
+        const maxY = window.innerHeight - 80;
+        
+        newX = Math.max(minX, Math.min(newX, maxX));
+        newY = Math.max(minY, Math.min(newY, maxY));
+        
+        readerCardOffset.x = newX;
+        readerCardOffset.y = newY;
+        
+        card.style.left = `${newX}px`;
+        card.style.top = `${newY}px`;
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+    });
+    
+    document.addEventListener('mouseup', () => {
+        if (isDraggingReader) {
+            isDraggingReader = false;
+            header.style.cursor = 'move';
+        }
+    });
+
+    // Touch support for tablets and mobile devices
+    header.addEventListener('touchstart', (e) => {
+        if (readerState !== 'floating') return;
+        if (e.target.closest('button') || e.target.closest('select')) return;
+        
+        const touch = e.touches[0];
+        isDraggingReader = true;
+        readerDragStart.x = touch.clientX - readerCardOffset.x;
+        readerDragStart.y = touch.clientY - readerCardOffset.y;
+    });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!isDraggingReader) return;
+        const touch = e.touches[0];
+        
+        let newX = touch.clientX - readerDragStart.x;
+        let newY = touch.clientY - readerDragStart.y;
+        
+        readerCardOffset.x = newX;
+        readerCardOffset.y = newY;
+        
+        card.style.left = `${newX}px`;
+        card.style.top = `${newY}px`;
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+    });
+
+    document.addEventListener('touchend', () => {
+        isDraggingReader = false;
+    });
+}
+
+function toggleReaderFloat(e) {
+    if (e) e.stopPropagation();
+    
+    const backdrop = document.getElementById('book-reader-modal');
+    const card = document.getElementById('book-reader-card');
+    const floatBtn = document.getElementById('btn-reader-float-toggle');
+    const workspace = document.getElementById('reader-workspace-layout');
+    
+    if (!backdrop || !card) return;
+    
+    if (readerState !== 'floating') {
+        previousReaderState = readerState;
+        readerState = 'floating';
+        
+        backdrop.classList.add('floating-active');
+        card.classList.add('floating-mode');
+        
+        // Apply professional custom or default size for floating mode
+        card.style.width = `${readerCardSize.width}px`;
+        card.style.height = `${readerCardSize.height}px`;
+        card.style.left = `${readerCardOffset.x}px`;
+        card.style.top = `${readerCardOffset.y}px`;
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.margin = '0';
+        
+        // Recalculate workspace height to fit exactly inside card (height - header & footer ~ 130px)
+        if (workspace) workspace.style.height = `${readerCardSize.height - 130}px`;
+        
+        if (floatBtn) {
+            floatBtn.textContent = '🗗';
+            floatBtn.title = 'تثبيت بالوسط (Dock)';
+            floatBtn.style.backgroundColor = 'var(--primary)';
+            floatBtn.style.color = 'var(--white)';
+        }
+        
+        showToast("نمط النافذة العائمة نشط! يمكنك الآن سحب وتكبير/تصغير الكتاب.");
+    } else {
+        previousReaderState = 'floating';
+        readerState = 'docked';
+        
+        backdrop.classList.remove('floating-active');
+        card.classList.remove('floating-mode');
+        
+        card.style.left = '';
+        card.style.top = '';
+        card.style.right = '';
+        card.style.bottom = '';
+        card.style.margin = '';
+        card.style.width = '';
+        card.style.height = '';
+        
+        if (workspace) workspace.style.height = '';
+        
+        if (floatBtn) {
+            floatBtn.textContent = '🗖';
+            floatBtn.title = 'تحويل لنافذة عائمة';
+            floatBtn.style.backgroundColor = '';
+            floatBtn.style.color = '';
+        }
+        
+        showToast("تم إعادة التثبيت بالمنتصف.");
+    }
+}
+
+function minimizeReader(e) {
+    if (e) e.stopPropagation();
+    
+    const backdrop = document.getElementById('book-reader-modal');
+    const widget = document.getElementById('reader-minimized-widget');
+    const widgetTitle = document.getElementById('widget-book-title');
+    const widgetPage = document.getElementById('widget-page-badge');
+    
+    if (!backdrop || !widget) return;
+    
+    previousReaderState = readerState;
+    readerState = 'minimized';
+    
+    backdrop.classList.add('hidden');
+    
+    const bookId = backdrop.getAttribute('data-active-book');
+    const currPage = backdrop.getAttribute('data-current-page');
+    
+    let book = db.books.textbooks.find(b => b.id === bookId);
+    if (!book) book = db.books.reading.find(b => b.id === bookId);
+    
+    if (book) {
+        if (widgetTitle) widgetTitle.textContent = currentLang === 'ar' ? book.title_ar : book.title_en;
+        if (widgetPage) widgetPage.textContent = `ص ${currPage}`;
+    }
+    
+    widget.classList.remove('hidden');
+    
+    showToast("تم تصغير الكتاب إلى أسفل الشاشة.");
+}
+
+function restoreReader() {
+    const backdrop = document.getElementById('book-reader-modal');
+    const widget = document.getElementById('reader-minimized-widget');
+    
+    if (!backdrop || !widget) return;
+    
+    widget.classList.add('hidden');
+    
+    readerState = previousReaderState || 'docked';
+    previousReaderState = 'minimized';
+    
+    backdrop.classList.remove('hidden');
+    
+    if (readerState === 'floating') {
+        backdrop.classList.add('floating-active');
+    } else {
+        backdrop.classList.remove('floating-active');
+    }
+    
+    showToast("تم استعادة نافذة الكتاب.");
+}
+
+function switchReaderMobileTab(tab) {
+    activeReaderTab = tab;
+    
+    const tabBtns = document.querySelectorAll('.mobile-tab-btn');
+    tabBtns.forEach(btn => btn.classList.remove('active'));
+    
+    const activeBtn = document.getElementById(`mobile-tab-${tab}`);
+    if (activeBtn) activeBtn.classList.add('active');
+    
+    const outline = document.getElementById('reader-outline-sidebar');
+    const body = document.getElementById('reader-body-panel');
+    const notes = document.getElementById('reader-notes-sidebar');
+    
+    if (!outline || !body || !notes) return;
+    
+    outline.style.setProperty('display', 'none', 'important');
+    body.style.setProperty('display', 'none', 'important');
+    notes.style.setProperty('display', 'none', 'important');
+    
+    if (tab === 'content') {
+        body.style.setProperty('display', 'flex', 'important');
+    } else if (tab === 'chapters') {
+        outline.style.setProperty('display', 'block', 'important');
+    } else if (tab === 'notes') {
+        notes.style.setProperty('display', 'flex', 'important');
+    }
+}
+
+// Resizing Engine for E-Book floating card
+function initReaderResizer() {
+    const resizer = document.getElementById('reader-resizer');
+    const card = document.getElementById('book-reader-card');
+    
+    if (!resizer || !card) return;
+    
+    let isResizing = false;
+    let startWidth = 0;
+    let startHeight = 0;
+    let startX = 0;
+    let startY = 0;
+    
+    resizer.addEventListener('mousedown', (e) => {
+        if (readerState !== 'floating') return;
+        isResizing = true;
+        startWidth = card.offsetWidth;
+        startHeight = card.offsetHeight;
+        startX = e.clientX;
+        startY = e.clientY;
+        
+        e.preventDefault();
+        e.stopPropagation(); // Stop mousedown drag handlers from firing!
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        
+        let newWidth = startWidth + deltaX;
+        let newHeight = startHeight + deltaY;
+        
+        // Bounds checking
+        newWidth = Math.max(500, Math.min(newWidth, window.innerWidth - 40));
+        newHeight = Math.max(380, Math.min(newHeight, window.innerHeight - 40));
+        
+        card.style.width = `${newWidth}px`;
+        card.style.height = `${newHeight}px`;
+        readerCardSize.width = newWidth;
+        readerCardSize.height = newHeight;
+        
+        // Dynamically adjust workspace elements height (header+footer accounts for 130px)
+        const workspace = document.getElementById('reader-workspace-layout');
+        if (workspace) {
+            workspace.style.height = `${newHeight - 130}px`;
+        }
+        
+        // PDF elements layout adjustments
+        const iframe = card.querySelector('iframe');
+        if (iframe) {
+            iframe.style.height = '100%';
+            iframe.style.minHeight = '100%';
+        }
+        const obj = card.querySelector('object');
+        if (obj) {
+            obj.style.height = '100%';
+            obj.style.minHeight = '100%';
+        }
+    });
+    
+    document.addEventListener('mouseup', () => {
+        isResizing = false;
+    });
+
+    // Touch support for resizing on tablet viewports
+    resizer.addEventListener('touchstart', (e) => {
+        if (readerState !== 'floating') return;
+        isResizing = true;
+        startWidth = card.offsetWidth;
+        startHeight = card.offsetHeight;
+        
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        
+        e.preventDefault();
+        e.stopPropagation();
+    });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!isResizing) return;
+        const touch = e.touches[0];
+        
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+        
+        let newWidth = startWidth + deltaX;
+        let newHeight = startHeight + deltaY;
+        
+        newWidth = Math.max(500, Math.min(newWidth, window.innerWidth - 40));
+        newHeight = Math.max(380, Math.min(newHeight, window.innerHeight - 40));
+        
+        card.style.width = `${newWidth}px`;
+        card.style.height = `${newHeight}px`;
+        readerCardSize.width = newWidth;
+        readerCardSize.height = newHeight;
+        
+        const workspace = document.getElementById('reader-workspace-layout');
+        if (workspace) {
+            workspace.style.height = `${newHeight - 130}px`;
+        }
+    });
+
+    document.addEventListener('touchend', () => {
+        isResizing = false;
+    });
+}
+
+// Expose E-Book upgraded control functions to window object
+window.toggleReaderFloat = toggleReaderFloat;
+window.minimizeReader = minimizeReader;
+window.restoreReader = restoreReader;
+window.switchReaderMobileTab = switchReaderMobileTab;
+window.initReaderResizer = initReaderResizer;
 
